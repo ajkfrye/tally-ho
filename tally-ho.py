@@ -11,6 +11,8 @@ def _():
     import polars as pl
     from io import BytesIO
 
+    block_output = None
+
     # Allow multiple files
     f = mo.ui.file(
         kind="area",
@@ -21,11 +23,10 @@ def _():
     num_knocks = mo.ui.number(start=None, label="### Doors knocked:")
 
     step_1_and_2 = mo.md(f"""
-    # Step1 (optional): Enter Number of Doors Knocked
+    # Step 1 (optional): Enter Number of Doors Knocked
     ### *find this number in the mini-van report*
     {num_knocks}
 
-    <div style="height: 24px;"></div>
     <div style="height: 24px;"></div>
     <div style="height: 24px;"></div>
 
@@ -35,7 +36,7 @@ def _():
 
     """)
     step_1_and_2
-    return BytesIO, f, mo, num_knocks, pl
+    return BytesIO, duckdb, f, mo, num_knocks, pl
 
 
 @app.cell
@@ -62,13 +63,13 @@ def _(df, pl):
     df_w_cols = df.with_columns(
         (
             pl.col("SurveyQuestionLongName")
-            + "__"
-            + pl.col("SurveyQuestionId").cast(pl.Utf8)
+            # + "__"
+            # + pl.col("SurveyQuestionId").cast(pl.Utf8)
         ).alias("question_col")
     )
 
     # Pivot
-    convos = df_w_cols.pivot(
+    pivoted = df_w_cols.pivot(
         index=index_cols,
         on="question_col",
         values="SurveyResponseName",
@@ -76,24 +77,29 @@ def _(df, pl):
         sort_columns=True,  # ensures predictable order
     )
 
-    # 🔹 Flag duplicate conversations per VANID
-    convos = convos.with_columns(
-        (pl.len().over("Voter File VANID") > 1).alias("is_duplicate")
-    )
-    return (convos,)
+    readable_cols = [
+        "Voter File VANID",
+        "FirstName",
+        "DateCreated",
+        "CanvassedBy",
+    ] + [c for c in sorted(df_w_cols["question_col"].unique())]
+    # readable_cols = ", ".join(f'"{c}"' for c in readable_cols)
+
+    all_convos = pivoted.select(readable_cols)
+    return (all_convos,)
 
 
 @app.cell(hide_code=True)
-def _(convos, df, mo, num_knocks):
+def _(all_convos, df, mo, num_knocks):
     num_survey_rows = df.height
-    num_convo_rows = convos.height
+    num_convo_rows = all_convos.height
 
     knocks_validation = (
         "❌ No knocks entered above\n"
         if num_knocks.value == 0 or num_knocks.value is None
         else f"✅ **{num_knocks.value} knocks recorded**\n"
     )
-    convos_validation = f"✅ **{num_survey_rows} survey answers processed into {num_convo_rows} conversation records.**"
+    convos_validation = f"✅ **{num_convo_rows} conversation records generated from {num_survey_rows} survey values.**"
 
     upload_confirmation = mo.md(f"""
     ### {knocks_validation}
@@ -101,32 +107,124 @@ def _(convos, df, mo, num_knocks):
 
     <div style="height: 24px;"></div>
     <div style="height: 24px;"></div>
-    <div style="height: 24px;"></div>
 
     """)
 
     upload_confirmation
+    return (upload_confirmation,)
+
+
+@app.cell(hide_code=True)
+def _(mo, upload_confirmation):
+    upload_confirmation
+
+    mo.md(r"""
+    # Step 3 (optional): Select Duplicate Entries to Ignore
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(all_convos, mo, upload_confirmation):
+    upload_confirmation
+
+    duplicates = mo.sql(f"""
+        SELECT *
+        FROM all_convos
+        WHERE "Voter File VANID" IN (
+            SELECT "Voter File VANID"
+            FROM all_convos
+            GROUP BY "Voter File VANID"
+            HAVING COUNT(*) > 1
+        ) ORDER BY "Voter File VANID";
+    """)
+
+    dup_rows = mo.ui.table(duplicates, selection="multi")
+    dup_rows
+    return (dup_rows,)
+
+
+@app.cell
+def _(all_convos, duckdb, dup_rows, mo):
+    ignore_rows = dup_rows.value
+
+    convos = duckdb.sql(f"""
+        SELECT * FROM all_convos
+        EXCEPT SELECT * FROM ignore_rows
+    """).pl()
+
+    mo.md(f"""
+    ## Selected rows to ignore for metric results:
+    """)
+    return convos, ignore_rows
+
+
+@app.cell
+def _(ignore_rows):
+    ignore_rows
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    <div style="height: 24px;"></div>
+    """)
     return
 
 
 @app.cell
 def _(convos, mo):
-    # if not proceed_to_map_button.value:
-    #     mo.stop()
-
     columns = convos.columns
 
-    map_van_id = mo.ui.dropdown(columns, label="")
-    map_canvasser = mo.ui.dropdown(columns, label="")
-    map_first_rating = mo.ui.dropdown(columns, label="")
-    map_final_rating = mo.ui.dropdown(columns, label="")
-    map_emo_connect = mo.ui.dropdown(columns, label="")
+    col_defaults = {
+        "van_id": "Voter File VANID",
+        "canvaser": "CanvassedBy",
+        "first_rating": "DC Iter: 1st Rating",
+        "final_rating": "DC Iter: Final Rate",
+        "emo_connect": "DC Iter: Emo Connect",
+    }
+
+    map_van_id = mo.ui.dropdown(
+        columns,
+        value=col_defaults["van_id"]
+        if col_defaults["van_id"] in columns
+        else None,
+        label="",
+    )
+    map_canvasser = mo.ui.dropdown(
+        columns,
+        value=col_defaults["canvaser"]
+        if col_defaults["canvaser"] in columns
+        else None,
+        label="",
+    )
+    map_first_rating = mo.ui.dropdown(
+        columns,
+        value=col_defaults["first_rating"]
+        if col_defaults["first_rating"] in columns
+        else None,
+        label="",
+    )
+    map_final_rating = mo.ui.dropdown(
+        columns,
+        value=col_defaults["final_rating"]
+        if col_defaults["final_rating"] in columns
+        else None,
+        label="",
+    )
+    map_emo_connect = mo.ui.dropdown(
+        columns,
+        value=col_defaults["emo_connect"]
+        if col_defaults["emo_connect"] in columns
+        else None,
+        label="",
+    )
 
     get_results_button = mo.ui.run_button(label="generate results")
 
-
     map_columns = mo.md(f"""
-        # Step 3: Map Columns
+        # Step 4: Map Columns (if not populated)
 
         ### Please map your dataset columns:
 
@@ -141,12 +239,11 @@ def _(convos, mo):
         <div style="height: 24px;"></div>
 
 
-        # Step 4: Get Results!
+        # Step 5: Get Results!
         {get_results_button}
 
         <div style="height: 24px;"></div>
-        <div style="height: 24px;"></div>
-        <div style="height: 24px;"></div>
+
 
     """)
 
@@ -175,7 +272,7 @@ def _(
     pl,
 ):
     mo.stop(
-        not get_results_button.value, # mo.md("**Submit the form to continue.**")
+        not get_results_button.value,  # mo.md("**Submit the form to continue.**")
     )
 
     van_id = map_van_id.value if map_van_id.value else None
@@ -208,8 +305,12 @@ def _(doors_knocked, mo, num_canvassers):
     results = mo.md(f"""
         # RESULTS 🎉🎉🎉
 
-        Canvassers: {num_canvassers}\n
-        Doors knocked: {doors_knocked.value}\n
+        ##Canvassers: {num_canvassers}\n
+        ##Doors knocked: {doors_knocked.value}\n
+
+        <div style="height: 24px;"></div>
+        <div style="height: 24px;"></div>
+        <div style="height: 24px;"></div>
 
     """)
     results
@@ -221,29 +322,7 @@ def _(mo, results):
     results
 
     mo.md(r"""
-    ## Duplicate convo entries:
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(convos, mo, results):
-    results
-
-    _df = mo.sql(
-        f"""
-        SELECT * FROM convos WHERE is_duplicate = 1;
-        """
-    )
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo, results):
-    results
-
-    mo.md(r"""
-    ## All Conversations:
+    # All Conversations:
     """)
     return
 
