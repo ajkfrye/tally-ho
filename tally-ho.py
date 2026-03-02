@@ -217,8 +217,11 @@ def _(all_convos, mo, upload_confirmation):
 def _(all_convos, duckdb, dup_rows, mo):
     ignore_rows = dup_rows.value
 
+    # remove where/and lines in convos query later when final_rating col is just numbers
     convos = duckdb.sql(f"""
         SELECT * FROM all_convos
+            where "DC Iter: Final Rate" != 'too supportive'
+                and "DC Iter: Final Rate" != 'partial convo'
         EXCEPT SELECT * FROM ignore_rows
     """).pl()
 
@@ -258,14 +261,14 @@ def _(ignore_rows, mo):
     """)
 
     get_results
-    return (get_results_button,)
+    return
 
 
 @app.cell
-def _(convos, dropdowns, get_results_button, mo, num_knocks, pl):
-    mo.stop(
-        not get_results_button.value,  # mo.md("**Submit the form to continue.**")
-    )
+def _(convos, dropdowns, num_knocks, pl):
+    # mo.stop(
+    #     not get_results_button.value,  # mo.md("**Submit the form to continue.**")
+    # )
 
     van_id = dropdowns["van_id"].value
     canvasser = dropdowns["canvaser"].value
@@ -276,29 +279,67 @@ def _(convos, dropdowns, get_results_button, mo, num_knocks, pl):
     # Then you can do
     num_canvassers = convos[canvasser].n_unique()
     doors_knocked = num_knocks
-    partial_conversations = None
-    completed_conversations = None
     total_conversations = convos[van_id].n_unique()
-    end_against = None
-    end_undecided = None
-    end_supportive = None
-    moved_up_at_all = None
+    completed_conversations = convos[final_rating].count()
+    partial_conversations = total_conversations - completed_conversations
+    end_against = convos.filter(pl.col(final_rating) <= "3").height
+    end_undecided = convos.filter(
+        (pl.col(final_rating) >= "4") & (pl.col(final_rating) <= "6")
+    ).height
+    end_supportive = convos.filter(pl.col(final_rating) >= "7").height
+    moved_up_at_all = convos.select(
+        (pl.col(final_rating).cast(pl.Int64) > pl.col(first_rating).cast(pl.Int64))
+        .fill_null(False)
+        .sum()
+    ).item()
+
     moved_into_higher_bucket = None
     moved_low_to_high = None
     moved_med_to_high = None
     moved_low_to_high = None
     movement_rate = None
     emotional_connections = convos.filter(pl.col(emo_connect) == "Yes").height
-    return doors_knocked, num_canvassers
+    return (
+        completed_conversations,
+        doors_knocked,
+        emotional_connections,
+        end_against,
+        end_supportive,
+        end_undecided,
+        moved_into_higher_bucket,
+        moved_up_at_all,
+        movement_rate,
+        num_canvassers,
+    )
 
 
 @app.cell
-def _(doors_knocked, mo, num_canvassers):
+def _(
+    completed_conversations,
+    doors_knocked,
+    emotional_connections,
+    end_against,
+    end_supportive,
+    end_undecided,
+    mo,
+    moved_into_higher_bucket,
+    moved_up_at_all,
+    movement_rate,
+    num_canvassers,
+):
     results = mo.md(f"""
         # RESULTS 🎉🎉🎉
 
-        ##Canvassers: {num_canvassers}\n
-        ##Doors knocked: {doors_knocked.value}\n
+        - ##Canvassers: {num_canvassers}\n
+        - ##Doors knocked: {doors_knocked.value}\n
+        - ##Completed conversations: {completed_conversations}\n
+        - ##Ended against: {end_against}\n
+        - ##Ended undecided: {end_undecided}\n
+        - ##Ended supportive: {end_supportive}\n
+        - ##Moved up any amount: {moved_up_at_all}\n
+        - ##Up into higher bucket: {moved_into_higher_bucket}\n
+        - ##Bucket move rate: {movement_rate}\n
+        - ##Emotional connections: {emotional_connections}\n
 
         <div style="height: 24px;"></div>
         <div style="height: 24px;"></div>
