@@ -132,8 +132,15 @@ def _(df, mo, pivoted):
 
 
 @app.cell
-def _(map_columns_md, mo):
+def _(dropdowns, map_columns_md, mo):
     map_columns_md
+
+    # column titles (strings)
+    van_id = dropdowns["van_id"].value
+    canvasser = dropdowns["canvaser"].value
+    first_rating = dropdowns["first_rating"].value
+    final_rating = dropdowns["final_rating"].value
+    emo_connect = dropdowns["emo_connect"].value
 
     process_file_button = mo.ui.run_button(label="process file")
 
@@ -146,7 +153,14 @@ def _(map_columns_md, mo):
     """)
 
     process_file
-    return (process_file_button,)
+    return (
+        canvasser,
+        emo_connect,
+        final_rating,
+        first_rating,
+        process_file_button,
+        van_id,
+    )
 
 
 @app.cell(hide_code=True)
@@ -214,21 +228,27 @@ def _(all_convos, mo, upload_confirmation):
 
 
 @app.cell
-def _(all_convos, duckdb, dup_rows, mo):
+def _(all_convos, duckdb, dup_rows, final_rating, first_rating, mo):
     ignore_rows = dup_rows.value
 
     # remove where/and lines in convos query later when final_rating col is just numbers
     convos = duckdb.sql(f"""
         SELECT * FROM all_convos
-            where "DC Iter: Final Rate" != 'too supportive'
-                and "DC Iter: Final Rate" != 'partial convo'
         EXCEPT SELECT * FROM ignore_rows
+    """).pl()
+
+    scale_ratings = duckdb.sql(f"""
+        SELECT
+            TRY_CAST("{first_rating}" AS INTEGER) AS first_rating,
+            TRY_CAST("{final_rating}" AS INTEGER) AS final_rating
+        FROM convos
+        WHERE TRY_CAST("{final_rating}" AS INTEGER) IS NOT NULL
     """).pl()
 
     mo.md(f"""
     ## Selected rows to ignore for metric results:
     """)
-    return convos, ignore_rows
+    return convos, ignore_rows, scale_ratings
 
 
 @app.cell
@@ -242,6 +262,12 @@ def _(mo):
     mo.md(r"""
     <div style="height: 24px;"></div>
     """)
+    return
+
+
+@app.cell
+def _():
+    # add data editor for edge cases
     return
 
 
@@ -265,56 +291,63 @@ def _(ignore_rows, mo):
 
 
 @app.cell
-def _(convos, dropdowns, get_results_button, mo, num_knocks, pl):
+def _(
+    canvasser,
+    convos,
+    emo_connect,
+    get_results_button,
+    mo,
+    num_knocks,
+    pl,
+    scale_ratings,
+    van_id,
+):
     mo.stop(
         not get_results_button.value,  # mo.md("**Submit the form to continue.**")
     )
-
-    van_id = dropdowns["van_id"].value
-    canvasser = dropdowns["canvaser"].value
-    first_rating = dropdowns["first_rating"].value
-    final_rating = dropdowns["final_rating"].value
-    emo_connect = dropdowns["emo_connect"].value
 
     # Then you can do
     num_canvassers = convos[canvasser].n_unique()
     doors_knocked = num_knocks
     total_conversations = convos[van_id].n_unique()
-    completed_conversations = convos[final_rating].count()
+    completed_conversations = scale_ratings["final_rating"].count()
     partial_conversations = total_conversations - completed_conversations
 
-    end_against = convos.filter(pl.col(final_rating) <= "3").height
-    end_undecided = convos.filter(
-        (pl.col(final_rating) >= "4") & (pl.col(final_rating) <= "6")
+    end_against = scale_ratings.filter(pl.col("final_rating") <= 3).height
+    end_undecided = scale_ratings.filter(
+        (pl.col("final_rating") >= 4) & (pl.col("final_rating") <= 6)
     ).height
-    end_supportive = convos.filter(pl.col(final_rating) >= "7").height
+    end_supportive = scale_ratings.filter(pl.col("final_rating") >= 7).height
 
-    moved_up_at_all = convos.select(
-        (pl.col(final_rating).cast(pl.Int64) > pl.col(first_rating).cast(pl.Int64))
-        .fill_null(False)
-        .sum()
-    ).item()
-
-    moved_low_to_high = convos.select(
+    moved_up_at_all = scale_ratings.select(
         (
-            pl.col(first_rating).cast(pl.Int64).is_between(0, 3)
-            & pl.col(final_rating).cast(pl.Int64).is_between(7, 10)
+            pl.col("final_rating").cast(pl.Int64)
+            > pl.col("first_rating").cast(pl.Int64)
         )
         .fill_null(False)
         .sum()
     ).item()
-    moved_mid_to_high = convos.select(
+
+    moved_low_to_high = scale_ratings.select(
         (
-            pl.col(first_rating).cast(pl.Int64).is_between(4, 6)
-            & pl.col(final_rating).cast(pl.Int64).is_between(7, 10)
+            pl.col("first_rating").cast(pl.Int64).is_between(0, 3)
+            & pl.col("final_rating").cast(pl.Int64).is_between(7, 10)
         )
         .fill_null(False)
         .sum()
     ).item()
-    moved_low_to_mid = convos.select(
+    moved_mid_to_high = scale_ratings.select(
         (
-            pl.col(first_rating).cast(pl.Int64).is_between(0, 3)
-            & pl.col(final_rating).cast(pl.Int64).is_between(4, 6)
+            pl.col("first_rating").cast(pl.Int64).is_between(4, 6)
+            & pl.col("final_rating").cast(pl.Int64).is_between(7, 10)
+        )
+        .fill_null(False)
+        .sum()
+    ).item()
+    moved_low_to_mid = scale_ratings.select(
+        (
+            pl.col("first_rating").cast(pl.Int64).is_between(0, 3)
+            & pl.col("final_rating").cast(pl.Int64).is_between(4, 6)
         )
         .fill_null(False)
         .sum()
@@ -323,7 +356,7 @@ def _(convos, dropdowns, get_results_button, mo, num_knocks, pl):
     moved_into_higher_bucket = sum(
         [moved_low_to_high, moved_mid_to_high, moved_low_to_mid]
     )
-    starting_tens = convos.filter(pl.col(first_rating) == "10").height
+    starting_tens = scale_ratings.filter(pl.col("first_rating") == 10).height
     movement_rate = round(
         (moved_into_higher_bucket / (completed_conversations - starting_tens))
         * 100,
@@ -364,12 +397,12 @@ def _(
         - ##Canvassers: {num_canvassers}\n
         - ##Doors knocked: {doors_knocked.value}\n
         - ##Completed conversations: {completed_conversations}\n
-        - ##Ended against: {end_against}\n
-        - ##Ended undecided: {end_undecided}\n
-        - ##Ended supportive: {end_supportive}\n
-        - ##Moved up any amount: {moved_up_at_all}\n
-        - ##Up into higher bucket: {moved_into_higher_bucket}\n
-        - ##Bucket move rate: {movement_rate}%\n
+            - ##Ended against: {end_against}\n
+            - ##Ended undecided: {end_undecided}\n
+            - ##Ended supportive: {end_supportive}\n
+            - ##Moved up any amount: {moved_up_at_all}\n
+            - ##Up into higher bucket: {moved_into_higher_bucket}\n
+            - ##Bucket move rate: {movement_rate}%\n
         - ##Emotional connections: {emotional_connections}\n
 
         <div style="height: 24px;"></div>
@@ -395,11 +428,8 @@ def _(mo, results):
 def _(convos, mo, results):
     results
 
-    _df = mo.sql(
-        f"""
-        SELECT * FROM convos;
-        """
-    )
+    editor = mo.ui.data_editor(convos).form(bordered=False)
+    convos
     return
 
 

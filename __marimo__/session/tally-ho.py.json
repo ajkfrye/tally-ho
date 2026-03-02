@@ -5,13 +5,26 @@
   },
   "cells": [
     {
+      "id": "Kclp",
+      "code_hash": "f9411c994510add5c2680008f7e36ac6",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><div style=\"height: 24px;\"></div></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
       "id": "Hbol",
       "code_hash": "35c2b2b66f0cc5301fdb691f2f42e70a",
       "outputs": [
         {
           "type": "data",
           "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"step-1-optional-enter-number-of-doors-knocked\">Step 1 (optional): Enter Number of Doors Knocked</h1>\n<h3 id=\"find-this-number-in-the-mini-van-report\"><em>find this number in the mini-van report</em></h3>\n<span class=\"paragraph\"><marimo-ui-element object-id='Hbol-1' random-id='52cbc47a-9bac-3e9c-fa0f-b8b3e572893d'><marimo-number data-initial-value='null' data-label='&quot;&lt;span class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&gt;&lt;h3 id=&#92;&quot;doors-knocked&#92;&quot;&gt;Doors knocked:&lt;/h3&gt;&lt;/span&gt;&quot;' data-debounce='false' data-full-width='false' data-disabled='false'></marimo-number></marimo-ui-element></span>\n<div style=\"height: 24px;\"></div>\n<div style=\"height: 24px;\"></div>\n\n<h1 id=\"step-2-upload-file\">Step 2: Upload File</h1>\n<span class=\"paragraph\"><marimo-ui-element object-id='Hbol-0' random-id='2fef8aae-2b72-fc36-acf7-9105e874f479'><marimo-file data-initial-value='[]' data-label='&quot;&lt;span class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&gt;&lt;h2 id=&#92;&quot;drag-and-drop-files-here-or-click-to-open-file-browser&#92;&quot;&gt;Drag and drop files here, or click to open file browser&lt;/h2&gt;&lt;/span&gt;&quot;' data-filetypes='[&quot;.csv&quot;]' data-multiple='true' data-kind='&quot;area&quot;' data-max_size='100000000'></marimo-file></marimo-ui-element></span></span>"
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"step-1-optional-enter-number-of-doors-knocked\">Step 1 (optional): Enter Number of Doors Knocked</h1>\n<h3 id=\"find-this-number-in-the-mini-van-report\"><em>find this number in the mini-van report</em></h3>\n<span class=\"paragraph\"><marimo-ui-element object-id='Hbol-1' random-id='92a0e395-b2c1-c64b-2e7c-1c43fc952b4f'><marimo-number data-initial-value='null' data-label='&quot;&lt;span class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&gt;&lt;h3 id=&#92;&quot;doors-knocked&#92;&quot;&gt;Doors knocked:&lt;/h3&gt;&lt;/span&gt;&quot;' data-debounce='false' data-full-width='false' data-disabled='false'></marimo-number></marimo-ui-element></span>\n<div style=\"height: 24px;\"></div>\n<div style=\"height: 24px;\"></div>\n\n<h1 id=\"step-2-upload-file\">Step 2: Upload File</h1>\n<span class=\"paragraph\"><marimo-ui-element object-id='Hbol-0' random-id='1736c869-2bf5-d5fc-eeae-6a96aae83b35'><marimo-file data-initial-value='[]' data-label='&quot;&lt;span class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&gt;&lt;h2 id=&#92;&quot;drag-and-drop-files-here-or-click-to-open-file-browser&#92;&quot;&gt;Drag and drop files here, or click to open file browser&lt;/h2&gt;&lt;/span&gt;&quot;' data-filetypes='[&quot;.csv&quot;]' data-multiple='true' data-kind='&quot;area&quot;' data-max_size='100000000'></marimo-file></marimo-ui-element></span></span>"
           }
         }
       ],
@@ -50,7 +63,7 @@
         {
           "type": "data",
           "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"step-3-map-columns-if-not-populated\">Step 3: Map Columns (if not populated)</h1>\n<h3 id=\"please-map-your-dataset-columns\">Please map your dataset columns:</h3>\n<ul>\n<li><strong>Voter ID:</strong> <marimo-ui-element object-id='bkHC-0' random-id='585cc7a6-e4a0-f012-52dc-fc64d0ffe925'><marimo-dropdown data-initial-value='[&quot;Voter File VANID&quot;]' data-label='null' data-options='[&quot;Voter File VANID&quot;,&quot;FirstName&quot;,&quot;MiddleName&quot;,&quot;LastName&quot;,&quot;DateCreated&quot;,&quot;DateCanvassed&quot;,&quot;ContactType&quot;,&quot;CreatedBy&quot;,&quot;CanvassedBy&quot;,&quot;InputType&quot;,&quot;CommitteeName&quot;,&quot;DC Iter: 1st Rating&quot;,&quot;DC Iter: Canv Story&quot;,&quot;DC Iter: Duration&quot;,&quot;DC Iter: Emo Connect&quot;,&quot;DC Iter: Final Rate&quot;,&quot;DC Iter: Knows Trans&quot;,&quot;DC Iter: Misgender&quot;,&quot;DC Iter: Persuadable&quot;,&quot;DC Iter: Voter Story&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n<li><strong>First Name:</strong> <marimo-ui-element object-id='bkHC-1' random-id='9420d8f3-d08b-17fb-62a8-2c729c8eb08f'><marimo-dropdown data-initial-value='[&quot;FirstName&quot;]' data-label='null' data-options='[&quot;Voter File VANID&quot;,&quot;FirstName&quot;,&quot;MiddleName&quot;,&quot;LastName&quot;,&quot;DateCreated&quot;,&quot;DateCanvassed&quot;,&quot;ContactType&quot;,&quot;CreatedBy&quot;,&quot;CanvassedBy&quot;,&quot;InputType&quot;,&quot;CommitteeName&quot;,&quot;DC Iter: 1st Rating&quot;,&quot;DC Iter: Canv Story&quot;,&quot;DC Iter: Duration&quot;,&quot;DC Iter: Emo Connect&quot;,&quot;DC Iter: Final Rate&quot;,&quot;DC Iter: Knows Trans&quot;,&quot;DC Iter: Misgender&quot;,&quot;DC Iter: Persuadable&quot;,&quot;DC Iter: Voter Story&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n<li><strong>Date Created:</strong> <marimo-ui-element object-id='bkHC-2' random-id='f70df670-1a8c-db0d-d7a7-1230f5b7444f'><marimo-dropdown data-initial-value='[&quot;DateCreated&quot;]' data-label='null' data-options='[&quot;Voter File VANID&quot;,&quot;FirstName&quot;,&quot;MiddleName&quot;,&quot;LastName&quot;,&quot;DateCreated&quot;,&quot;DateCanvassed&quot;,&quot;ContactType&quot;,&quot;CreatedBy&quot;,&quot;CanvassedBy&quot;,&quot;InputType&quot;,&quot;CommitteeName&quot;,&quot;DC Iter: 1st Rating&quot;,&quot;DC Iter: Canv Story&quot;,&quot;DC Iter: Duration&quot;,&quot;DC Iter: Emo Connect&quot;,&quot;DC Iter: Final Rate&quot;,&quot;DC Iter: Knows Trans&quot;,&quot;DC Iter: Misgender&quot;,&quot;DC Iter: Persuadable&quot;,&quot;DC Iter: Voter Story&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n<li><strong>Canvasser:</strong> <marimo-ui-element object-id='bkHC-3' random-id='50330156-3b30-e71e-08a8-f8effa7e4a50'><marimo-dropdown data-initial-value='[&quot;CanvassedBy&quot;]' data-label='null' data-options='[&quot;Voter File VANID&quot;,&quot;FirstName&quot;,&quot;MiddleName&quot;,&quot;LastName&quot;,&quot;DateCreated&quot;,&quot;DateCanvassed&quot;,&quot;ContactType&quot;,&quot;CreatedBy&quot;,&quot;CanvassedBy&quot;,&quot;InputType&quot;,&quot;CommitteeName&quot;,&quot;DC Iter: 1st Rating&quot;,&quot;DC Iter: Canv Story&quot;,&quot;DC Iter: Duration&quot;,&quot;DC Iter: Emo Connect&quot;,&quot;DC Iter: Final Rate&quot;,&quot;DC Iter: Knows Trans&quot;,&quot;DC Iter: Misgender&quot;,&quot;DC Iter: Persuadable&quot;,&quot;DC Iter: Voter Story&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n<li><strong>First Rating:</strong> <marimo-ui-element object-id='bkHC-4' random-id='a085d410-6e00-bfda-a4e8-9d7ab72619a0'><marimo-dropdown data-initial-value='[&quot;DC Iter: 1st Rating&quot;]' data-label='null' data-options='[&quot;Voter File VANID&quot;,&quot;FirstName&quot;,&quot;MiddleName&quot;,&quot;LastName&quot;,&quot;DateCreated&quot;,&quot;DateCanvassed&quot;,&quot;ContactType&quot;,&quot;CreatedBy&quot;,&quot;CanvassedBy&quot;,&quot;InputType&quot;,&quot;CommitteeName&quot;,&quot;DC Iter: 1st Rating&quot;,&quot;DC Iter: Canv Story&quot;,&quot;DC Iter: Duration&quot;,&quot;DC Iter: Emo Connect&quot;,&quot;DC Iter: Final Rate&quot;,&quot;DC Iter: Knows Trans&quot;,&quot;DC Iter: Misgender&quot;,&quot;DC Iter: Persuadable&quot;,&quot;DC Iter: Voter Story&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n<li><strong>Final Rating:</strong> <marimo-ui-element object-id='bkHC-5' random-id='afe6608c-20c4-835e-88d7-fea4b3501c7f'><marimo-dropdown data-initial-value='[&quot;DC Iter: Final Rate&quot;]' data-label='null' data-options='[&quot;Voter File VANID&quot;,&quot;FirstName&quot;,&quot;MiddleName&quot;,&quot;LastName&quot;,&quot;DateCreated&quot;,&quot;DateCanvassed&quot;,&quot;ContactType&quot;,&quot;CreatedBy&quot;,&quot;CanvassedBy&quot;,&quot;InputType&quot;,&quot;CommitteeName&quot;,&quot;DC Iter: 1st Rating&quot;,&quot;DC Iter: Canv Story&quot;,&quot;DC Iter: Duration&quot;,&quot;DC Iter: Emo Connect&quot;,&quot;DC Iter: Final Rate&quot;,&quot;DC Iter: Knows Trans&quot;,&quot;DC Iter: Misgender&quot;,&quot;DC Iter: Persuadable&quot;,&quot;DC Iter: Voter Story&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n<li><strong>Emotional Connection:</strong> <marimo-ui-element object-id='bkHC-6' random-id='049e1f81-3bd7-6b02-eb11-b6a6950c3ffc'><marimo-dropdown data-initial-value='[&quot;DC Iter: Emo Connect&quot;]' data-label='null' data-options='[&quot;Voter File VANID&quot;,&quot;FirstName&quot;,&quot;MiddleName&quot;,&quot;LastName&quot;,&quot;DateCreated&quot;,&quot;DateCanvassed&quot;,&quot;ContactType&quot;,&quot;CreatedBy&quot;,&quot;CanvassedBy&quot;,&quot;InputType&quot;,&quot;CommitteeName&quot;,&quot;DC Iter: 1st Rating&quot;,&quot;DC Iter: Canv Story&quot;,&quot;DC Iter: Duration&quot;,&quot;DC Iter: Emo Connect&quot;,&quot;DC Iter: Final Rate&quot;,&quot;DC Iter: Knows Trans&quot;,&quot;DC Iter: Misgender&quot;,&quot;DC Iter: Persuadable&quot;,&quot;DC Iter: Voter Story&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n<li><strong>Duration:</strong> <marimo-ui-element object-id='bkHC-7' random-id='684ac443-6018-5a32-dca7-31376a48f618'><marimo-dropdown data-initial-value='[&quot;DC Iter: Duration&quot;]' data-label='null' data-options='[&quot;Voter File VANID&quot;,&quot;FirstName&quot;,&quot;MiddleName&quot;,&quot;LastName&quot;,&quot;DateCreated&quot;,&quot;DateCanvassed&quot;,&quot;ContactType&quot;,&quot;CreatedBy&quot;,&quot;CanvassedBy&quot;,&quot;InputType&quot;,&quot;CommitteeName&quot;,&quot;DC Iter: 1st Rating&quot;,&quot;DC Iter: Canv Story&quot;,&quot;DC Iter: Duration&quot;,&quot;DC Iter: Emo Connect&quot;,&quot;DC Iter: Final Rate&quot;,&quot;DC Iter: Knows Trans&quot;,&quot;DC Iter: Misgender&quot;,&quot;DC Iter: Persuadable&quot;,&quot;DC Iter: Voter Story&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n</ul>\n<div style=\"height: 24px;\"></div></span>"
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"step-3-map-columns-if-not-populated\">Step 3: Map Columns (if not populated)</h1>\n<h3 id=\"please-map-your-dataset-columns\">Please map your dataset columns:</h3>\n<ul>\n<li><strong>Voter ID:</strong> <marimo-ui-element object-id='bkHC-0' random-id='3e58644b-81ea-bbbd-fd03-7004099b06e7'><marimo-dropdown data-initial-value='[&quot;Voter File VANID&quot;]' data-label='null' data-options='[&quot;Voter File VANID&quot;,&quot;FirstName&quot;,&quot;MiddleName&quot;,&quot;LastName&quot;,&quot;DateCreated&quot;,&quot;DateCanvassed&quot;,&quot;ContactType&quot;,&quot;CreatedBy&quot;,&quot;CanvassedBy&quot;,&quot;InputType&quot;,&quot;CommitteeName&quot;,&quot;DC Iter: 1st Rating&quot;,&quot;DC Iter: Canv Story&quot;,&quot;DC Iter: Duration&quot;,&quot;DC Iter: Emo Connect&quot;,&quot;DC Iter: Final Rate&quot;,&quot;DC Iter: Knows Trans&quot;,&quot;DC Iter: Misgender&quot;,&quot;DC Iter: Persuadable&quot;,&quot;DC Iter: Voter Story&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n<li><strong>First Name:</strong> <marimo-ui-element object-id='bkHC-1' random-id='4147f37f-9b10-74dd-b79a-f353048999fd'><marimo-dropdown data-initial-value='[&quot;FirstName&quot;]' data-label='null' data-options='[&quot;Voter File VANID&quot;,&quot;FirstName&quot;,&quot;MiddleName&quot;,&quot;LastName&quot;,&quot;DateCreated&quot;,&quot;DateCanvassed&quot;,&quot;ContactType&quot;,&quot;CreatedBy&quot;,&quot;CanvassedBy&quot;,&quot;InputType&quot;,&quot;CommitteeName&quot;,&quot;DC Iter: 1st Rating&quot;,&quot;DC Iter: Canv Story&quot;,&quot;DC Iter: Duration&quot;,&quot;DC Iter: Emo Connect&quot;,&quot;DC Iter: Final Rate&quot;,&quot;DC Iter: Knows Trans&quot;,&quot;DC Iter: Misgender&quot;,&quot;DC Iter: Persuadable&quot;,&quot;DC Iter: Voter Story&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n<li><strong>Date Created:</strong> <marimo-ui-element object-id='bkHC-2' random-id='1f13cfa7-55f9-58cd-9f2c-fd80f2b21a1e'><marimo-dropdown data-initial-value='[&quot;DateCreated&quot;]' data-label='null' data-options='[&quot;Voter File VANID&quot;,&quot;FirstName&quot;,&quot;MiddleName&quot;,&quot;LastName&quot;,&quot;DateCreated&quot;,&quot;DateCanvassed&quot;,&quot;ContactType&quot;,&quot;CreatedBy&quot;,&quot;CanvassedBy&quot;,&quot;InputType&quot;,&quot;CommitteeName&quot;,&quot;DC Iter: 1st Rating&quot;,&quot;DC Iter: Canv Story&quot;,&quot;DC Iter: Duration&quot;,&quot;DC Iter: Emo Connect&quot;,&quot;DC Iter: Final Rate&quot;,&quot;DC Iter: Knows Trans&quot;,&quot;DC Iter: Misgender&quot;,&quot;DC Iter: Persuadable&quot;,&quot;DC Iter: Voter Story&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n<li><strong>Canvasser:</strong> <marimo-ui-element object-id='bkHC-3' random-id='50918f7d-3b43-4de6-7d91-ef34db4d725c'><marimo-dropdown data-initial-value='[&quot;CanvassedBy&quot;]' data-label='null' data-options='[&quot;Voter File VANID&quot;,&quot;FirstName&quot;,&quot;MiddleName&quot;,&quot;LastName&quot;,&quot;DateCreated&quot;,&quot;DateCanvassed&quot;,&quot;ContactType&quot;,&quot;CreatedBy&quot;,&quot;CanvassedBy&quot;,&quot;InputType&quot;,&quot;CommitteeName&quot;,&quot;DC Iter: 1st Rating&quot;,&quot;DC Iter: Canv Story&quot;,&quot;DC Iter: Duration&quot;,&quot;DC Iter: Emo Connect&quot;,&quot;DC Iter: Final Rate&quot;,&quot;DC Iter: Knows Trans&quot;,&quot;DC Iter: Misgender&quot;,&quot;DC Iter: Persuadable&quot;,&quot;DC Iter: Voter Story&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n<li><strong>First Rating:</strong> <marimo-ui-element object-id='bkHC-4' random-id='8805fc64-4652-b4db-ebd1-f7572bdf1a54'><marimo-dropdown data-initial-value='[&quot;DC Iter: 1st Rating&quot;]' data-label='null' data-options='[&quot;Voter File VANID&quot;,&quot;FirstName&quot;,&quot;MiddleName&quot;,&quot;LastName&quot;,&quot;DateCreated&quot;,&quot;DateCanvassed&quot;,&quot;ContactType&quot;,&quot;CreatedBy&quot;,&quot;CanvassedBy&quot;,&quot;InputType&quot;,&quot;CommitteeName&quot;,&quot;DC Iter: 1st Rating&quot;,&quot;DC Iter: Canv Story&quot;,&quot;DC Iter: Duration&quot;,&quot;DC Iter: Emo Connect&quot;,&quot;DC Iter: Final Rate&quot;,&quot;DC Iter: Knows Trans&quot;,&quot;DC Iter: Misgender&quot;,&quot;DC Iter: Persuadable&quot;,&quot;DC Iter: Voter Story&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n<li><strong>Final Rating:</strong> <marimo-ui-element object-id='bkHC-5' random-id='f481bd87-1530-8d82-32fa-eaa21628004f'><marimo-dropdown data-initial-value='[&quot;DC Iter: Final Rate&quot;]' data-label='null' data-options='[&quot;Voter File VANID&quot;,&quot;FirstName&quot;,&quot;MiddleName&quot;,&quot;LastName&quot;,&quot;DateCreated&quot;,&quot;DateCanvassed&quot;,&quot;ContactType&quot;,&quot;CreatedBy&quot;,&quot;CanvassedBy&quot;,&quot;InputType&quot;,&quot;CommitteeName&quot;,&quot;DC Iter: 1st Rating&quot;,&quot;DC Iter: Canv Story&quot;,&quot;DC Iter: Duration&quot;,&quot;DC Iter: Emo Connect&quot;,&quot;DC Iter: Final Rate&quot;,&quot;DC Iter: Knows Trans&quot;,&quot;DC Iter: Misgender&quot;,&quot;DC Iter: Persuadable&quot;,&quot;DC Iter: Voter Story&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n<li><strong>Emotional Connection:</strong> <marimo-ui-element object-id='bkHC-6' random-id='4226ccaf-ecef-d3c2-4589-606e283d9a0e'><marimo-dropdown data-initial-value='[&quot;DC Iter: Emo Connect&quot;]' data-label='null' data-options='[&quot;Voter File VANID&quot;,&quot;FirstName&quot;,&quot;MiddleName&quot;,&quot;LastName&quot;,&quot;DateCreated&quot;,&quot;DateCanvassed&quot;,&quot;ContactType&quot;,&quot;CreatedBy&quot;,&quot;CanvassedBy&quot;,&quot;InputType&quot;,&quot;CommitteeName&quot;,&quot;DC Iter: 1st Rating&quot;,&quot;DC Iter: Canv Story&quot;,&quot;DC Iter: Duration&quot;,&quot;DC Iter: Emo Connect&quot;,&quot;DC Iter: Final Rate&quot;,&quot;DC Iter: Knows Trans&quot;,&quot;DC Iter: Misgender&quot;,&quot;DC Iter: Persuadable&quot;,&quot;DC Iter: Voter Story&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n<li><strong>Duration:</strong> <marimo-ui-element object-id='bkHC-7' random-id='f53d454a-2129-fbdf-f039-f2ce3e899d3f'><marimo-dropdown data-initial-value='[&quot;DC Iter: Duration&quot;]' data-label='null' data-options='[&quot;Voter File VANID&quot;,&quot;FirstName&quot;,&quot;MiddleName&quot;,&quot;LastName&quot;,&quot;DateCreated&quot;,&quot;DateCanvassed&quot;,&quot;ContactType&quot;,&quot;CreatedBy&quot;,&quot;CanvassedBy&quot;,&quot;InputType&quot;,&quot;CommitteeName&quot;,&quot;DC Iter: 1st Rating&quot;,&quot;DC Iter: Canv Story&quot;,&quot;DC Iter: Duration&quot;,&quot;DC Iter: Emo Connect&quot;,&quot;DC Iter: Final Rate&quot;,&quot;DC Iter: Knows Trans&quot;,&quot;DC Iter: Misgender&quot;,&quot;DC Iter: Persuadable&quot;,&quot;DC Iter: Voter Story&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n</ul>\n<div style=\"height: 24px;\"></div></span>"
           }
         }
       ],
@@ -58,12 +71,12 @@
     },
     {
       "id": "lEQa",
-      "code_hash": "582dcfb8a80b5fe782dfb4bbdd4115a5",
+      "code_hash": "19edb34ae318b73e491e647cd2ed489d",
       "outputs": [
         {
           "type": "data",
           "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\"><marimo-ui-element object-id='lEQa-0' random-id='a10bc855-11a9-da23-553c-faa6a25c6fac'><marimo-button data-initial-value='0' data-label='&quot;&lt;span class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&gt;&lt;span class=&#92;&quot;paragraph&#92;&quot;&gt;process file&lt;/span&gt;&lt;/span&gt;&quot;' data-kind='&quot;neutral&quot;' data-disabled='false' data-full-width='false'></marimo-button></marimo-ui-element></span>\n<div style=\"height: 24px;\"></div></span>"
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\"><marimo-ui-element object-id='lEQa-0' random-id='22e8f960-3c61-62f6-364c-7a99d7defdac'><marimo-button data-initial-value='0' data-label='&quot;&lt;span class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&gt;&lt;span class=&#92;&quot;paragraph&#92;&quot;&gt;process file&lt;/span&gt;&lt;/span&gt;&quot;' data-kind='&quot;neutral&quot;' data-disabled='false' data-full-width='false'></marimo-button></marimo-ui-element></span>\n<div style=\"height: 24px;\"></div></span>"
           }
         }
       ],
@@ -76,7 +89,7 @@
         {
           "type": "data",
           "data": {
-            "text/plain": ""
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"77-knocks-recorded\">\u2705 <strong>77 knocks recorded</strong></h3>\n<h3 id=\"69-conversation-records-generated-from-480-survey-values\">\u2705 <strong>69 conversation records generated from 480 survey values.</strong></h3>\n<div style=\"height: 24px;\"></div>\n<div style=\"height: 24px;\"></div></span>"
           }
         }
       ],
@@ -87,10 +100,10 @@
       "code_hash": "52139cb41f4c7498e6fd9707272d153f",
       "outputs": [
         {
-          "type": "error",
-          "ename": "ancestor-stopped",
-          "evalue": "This cell wasn't run because an ancestor was stopped with `mo.stop`: ",
-          "traceback": []
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"step-4-optional-select-duplicate-entries-to-ignore\">Step 4 (optional): Select Duplicate Entries to Ignore</h1></span>"
+          }
         }
       ],
       "console": []
@@ -100,23 +113,23 @@
       "code_hash": "34a12d7b00031ac6bd8f58f3d1350b29",
       "outputs": [
         {
-          "type": "error",
-          "ename": "ancestor-stopped",
-          "evalue": "This cell wasn't run because an ancestor was stopped with `mo.stop`: ",
-          "traceback": []
+          "type": "data",
+          "data": {
+            "text/html": "<marimo-ui-element object-id='SFPL-1' random-id='bb5fa956-c5ea-911b-3f89-d7a333f2f205'><marimo-table data-initial-value='[]' data-label='null' data-data='&quot;[{&#92;&quot;_marimo_row_id&#92;&quot;:0,&#92;&quot;Voter File VANID&#92;&quot;:1332694,&#92;&quot;FirstName&#92;&quot;:&#92;&quot;Leah&#92;&quot;,&#92;&quot;DateCreated&#92;&quot;:&#92;&quot;10/18/2025&#92;&quot;,&#92;&quot;CanvassedBy&#92;&quot;:&#92;&quot;Hutchins, Fran&#92;&quot;,&#92;&quot;DC Iter: 1st Rating&#92;&quot;:&#92;&quot;5&#92;&quot;,&#92;&quot;DC Iter: Final Rate&#92;&quot;:&#92;&quot;partial convo&#92;&quot;,&#92;&quot;DC Iter: Emo Connect&#92;&quot;:&#92;&quot;Yes&#92;&quot;,&#92;&quot;DC Iter: Duration&#92;&quot;:&#92;&quot;15-30 min&#92;&quot;},{&#92;&quot;_marimo_row_id&#92;&quot;:1,&#92;&quot;Voter File VANID&#92;&quot;:1332694,&#92;&quot;FirstName&#92;&quot;:&#92;&quot;Leah&#92;&quot;,&#92;&quot;DateCreated&#92;&quot;:&#92;&quot;10/19/2025&#92;&quot;,&#92;&quot;CanvassedBy&#92;&quot;:&#92;&quot;Hutchins, Fran&#92;&quot;,&#92;&quot;DC Iter: 1st Rating&#92;&quot;:null,&#92;&quot;DC Iter: Final Rate&#92;&quot;:&#92;&quot;5&#92;&quot;,&#92;&quot;DC Iter: Emo Connect&#92;&quot;:null,&#92;&quot;DC Iter: Duration&#92;&quot;:null},{&#92;&quot;_marimo_row_id&#92;&quot;:2,&#92;&quot;Voter File VANID&#92;&quot;:6955360,&#92;&quot;FirstName&#92;&quot;:&#92;&quot;Megan&#92;&quot;,&#92;&quot;DateCreated&#92;&quot;:&#92;&quot;11/22/2025&#92;&quot;,&#92;&quot;CanvassedBy&#92;&quot;:&#92;&quot;Crowe, Joseph&#92;&quot;,&#92;&quot;DC Iter: 1st Rating&#92;&quot;:&#92;&quot;10&#92;&quot;,&#92;&quot;DC Iter: Final Rate&#92;&quot;:&#92;&quot;10&#92;&quot;,&#92;&quot;DC Iter: Emo Connect&#92;&quot;:null,&#92;&quot;DC Iter: Duration&#92;&quot;:&#92;&quot;0-15 min&#92;&quot;},{&#92;&quot;_marimo_row_id&#92;&quot;:3,&#92;&quot;Voter File VANID&#92;&quot;:6955360,&#92;&quot;FirstName&#92;&quot;:&#92;&quot;Megan&#92;&quot;,&#92;&quot;DateCreated&#92;&quot;:&#92;&quot;11/22/2025&#92;&quot;,&#92;&quot;CanvassedBy&#92;&quot;:&#92;&quot;Rohn, Kat&#92;&quot;,&#92;&quot;DC Iter: 1st Rating&#92;&quot;:&#92;&quot;10&#92;&quot;,&#92;&quot;DC Iter: Final Rate&#92;&quot;:&#92;&quot;10&#92;&quot;,&#92;&quot;DC Iter: Emo Connect&#92;&quot;:&#92;&quot;Yes&#92;&quot;,&#92;&quot;DC Iter: Duration&#92;&quot;:&#92;&quot;0-15 min&#92;&quot;},{&#92;&quot;_marimo_row_id&#92;&quot;:4,&#92;&quot;Voter File VANID&#92;&quot;:7532664,&#92;&quot;FirstName&#92;&quot;:&#92;&quot;Felix&#92;&quot;,&#92;&quot;DateCreated&#92;&quot;:&#92;&quot;10/18/2025&#92;&quot;,&#92;&quot;CanvassedBy&#92;&quot;:&#92;&quot;Deline, Stephen&#92;&quot;,&#92;&quot;DC Iter: 1st Rating&#92;&quot;:&#92;&quot;10&#92;&quot;,&#92;&quot;DC Iter: Final Rate&#92;&quot;:&#92;&quot;too supportive&#92;&quot;,&#92;&quot;DC Iter: Emo Connect&#92;&quot;:&#92;&quot;Yes&#92;&quot;,&#92;&quot;DC Iter: Duration&#92;&quot;:&#92;&quot;0-15 min&#92;&quot;},{&#92;&quot;_marimo_row_id&#92;&quot;:5,&#92;&quot;Voter File VANID&#92;&quot;:7532664,&#92;&quot;FirstName&#92;&quot;:&#92;&quot;Felix&#92;&quot;,&#92;&quot;DateCreated&#92;&quot;:&#92;&quot;10/18/2025&#92;&quot;,&#92;&quot;CanvassedBy&#92;&quot;:&#92;&quot;Michelle, Peyton&#92;&quot;,&#92;&quot;DC Iter: 1st Rating&#92;&quot;:&#92;&quot;10&#92;&quot;,&#92;&quot;DC Iter: Final Rate&#92;&quot;:&#92;&quot;too supportive&#92;&quot;,&#92;&quot;DC Iter: Emo Connect&#92;&quot;:null,&#92;&quot;DC Iter: Duration&#92;&quot;:null}]&quot;' data-total-rows='6' data-total-columns='8' data-max-columns='50' data-banner-text='&quot;&quot;' data-pagination='false' data-page-size='11' data-field-types='[[&quot;Voter File VANID&quot;,[&quot;integer&quot;,&quot;i64&quot;]],[&quot;FirstName&quot;,[&quot;string&quot;,&quot;str&quot;]],[&quot;DateCreated&quot;,[&quot;string&quot;,&quot;str&quot;]],[&quot;CanvassedBy&quot;,[&quot;string&quot;,&quot;str&quot;]],[&quot;DC Iter: 1st Rating&quot;,[&quot;string&quot;,&quot;str&quot;]],[&quot;DC Iter: Final Rate&quot;,[&quot;string&quot;,&quot;str&quot;]],[&quot;DC Iter: Emo Connect&quot;,[&quot;string&quot;,&quot;str&quot;]],[&quot;DC Iter: Duration&quot;,[&quot;string&quot;,&quot;str&quot;]]]' data-selection='&quot;multi&quot;' data-show-filters='true' data-show-download='true' data-show-column-summaries='false' data-show-data-types='true' data-show-page-size-selector='true' data-show-column-explorer='true' data-show-chart-builder='true' data-row-headers='[]' data-has-stable-row-id='true' data-lazy='false' data-preload='false' data-download-file-name='&quot;duplicates&quot;'></marimo-table></marimo-ui-element>"
+          }
         }
       ],
       "console": []
     },
     {
       "id": "BYtC",
-      "code_hash": "3746638abb4baff415691db69f2b050c",
+      "code_hash": "2c3765f3d6d27f3f2c68784418d7e705",
       "outputs": [
         {
-          "type": "error",
-          "ename": "ancestor-stopped",
-          "evalue": "This cell wasn't run because an ancestor was stopped with `mo.stop`: ",
-          "traceback": []
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"selected-rows-to-ignore-for-metric-results\">Selected rows to ignore for metric results:</h2></span>"
+          }
         }
       ],
       "console": []
@@ -126,22 +139,9 @@
       "code_hash": "6412ea632b850c2550832f63be34cc9a",
       "outputs": [
         {
-          "type": "error",
-          "ename": "ancestor-stopped",
-          "evalue": "This cell wasn't run because an ancestor was stopped with `mo.stop`: ",
-          "traceback": []
-        }
-      ],
-      "console": []
-    },
-    {
-      "id": "Kclp",
-      "code_hash": "f9411c994510add5c2680008f7e36ac6",
-      "outputs": [
-        {
           "type": "data",
           "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><div style=\"height: 24px;\"></div></span>"
+            "text/html": "<marimo-ui-element object-id='RGSE-0' random-id='0f0e69c8-a0f7-1bb0-6673-777b5f5647bc'><marimo-table data-initial-value='[]' data-label='null' data-data='&quot;[{&#92;&quot;Voter File VANID&#92;&quot;:1332694,&#92;&quot;FirstName&#92;&quot;:&#92;&quot;Leah&#92;&quot;,&#92;&quot;DateCreated&#92;&quot;:&#92;&quot;10/19/2025&#92;&quot;,&#92;&quot;CanvassedBy&#92;&quot;:&#92;&quot;Hutchins, Fran&#92;&quot;,&#92;&quot;DC Iter: 1st Rating&#92;&quot;:null,&#92;&quot;DC Iter: Final Rate&#92;&quot;:&#92;&quot;5&#92;&quot;,&#92;&quot;DC Iter: Emo Connect&#92;&quot;:null,&#92;&quot;DC Iter: Duration&#92;&quot;:null}]&quot;' data-total-rows='1' data-total-columns='8' data-max-columns='50' data-banner-text='&quot;&quot;' data-pagination='true' data-page-size='11' data-field-types='[[&quot;Voter File VANID&quot;,[&quot;integer&quot;,&quot;i64&quot;]],[&quot;FirstName&quot;,[&quot;string&quot;,&quot;str&quot;]],[&quot;DateCreated&quot;,[&quot;string&quot;,&quot;str&quot;]],[&quot;CanvassedBy&quot;,[&quot;string&quot;,&quot;str&quot;]],[&quot;DC Iter: 1st Rating&quot;,[&quot;string&quot;,&quot;str&quot;]],[&quot;DC Iter: Final Rate&quot;,[&quot;string&quot;,&quot;str&quot;]],[&quot;DC Iter: Emo Connect&quot;,[&quot;string&quot;,&quot;str&quot;]],[&quot;DC Iter: Duration&quot;,[&quot;string&quot;,&quot;str&quot;]]]' data-show-filters='true' data-show-download='true' data-show-column-summaries='false' data-show-data-types='true' data-show-page-size-selector='false' data-show-column-explorer='true' data-show-chart-builder='true' data-row-headers='[]' data-has-stable-row-id='false' data-lazy='false' data-preload='false' data-download-file-name='&quot;df&quot;'></marimo-table></marimo-ui-element>"
           }
         }
       ],
@@ -149,65 +149,78 @@
     },
     {
       "id": "emfo",
-      "code_hash": "1bdd95b03a78a498aa17ff81f0a4a675",
+      "code_hash": "5c0f6e2535b242f1b8292f733aa54b51",
       "outputs": [
         {
-          "type": "error",
-          "ename": "ancestor-stopped",
-          "evalue": "This cell wasn't run because an ancestor was stopped with `mo.stop`: ",
-          "traceback": []
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
         }
       ],
       "console": []
     },
     {
       "id": "Hstk",
-      "code_hash": "8b88eb4e2657807c712ef895f052ca49",
+      "code_hash": "1bdd95b03a78a498aa17ff81f0a4a675",
       "outputs": [
         {
-          "type": "error",
-          "ename": "ancestor-stopped",
-          "evalue": "This cell wasn't run because an ancestor was stopped with `mo.stop`: ",
-          "traceback": []
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"step-5-get-results\">Step 5: Get Results!</h1>\n<span class=\"paragraph\"><marimo-ui-element object-id='Hstk-0' random-id='140ad260-7ecc-f83e-d4ae-9ef1a78c9f13'><marimo-button data-initial-value='0' data-label='&quot;&lt;span class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&gt;&lt;span class=&#92;&quot;paragraph&#92;&quot;&gt;generate results&lt;/span&gt;&lt;/span&gt;&quot;' data-kind='&quot;neutral&quot;' data-disabled='false' data-full-width='false'></marimo-button></marimo-ui-element></span>\n<div style=\"height: 24px;\"></div></span>"
+          }
         }
       ],
       "console": []
     },
     {
       "id": "nWHF",
-      "code_hash": "4a309af0985250a7ca5f119507a070c0",
+      "code_hash": "8eea54431d8d48331e2fd935e9d768ba",
       "outputs": [
         {
-          "type": "error",
-          "ename": "ancestor-stopped",
-          "evalue": "This cell wasn't run because an ancestor was stopped with `mo.stop`: ",
-          "traceback": []
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
         }
       ],
       "console": []
     },
     {
       "id": "iLit",
-      "code_hash": "9ad1b86e1e609ad9f2551fea0da9d3a8",
+      "code_hash": "9366efea7f7162a4342e5d193e2d2fbc",
       "outputs": [
         {
-          "type": "error",
-          "ename": "ancestor-stopped",
-          "evalue": "This cell wasn't run because an ancestor was stopped with `mo.stop`: ",
-          "traceback": []
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"results\">RESULTS \ud83c\udf89\ud83c\udf89\ud83c\udf89</h1>\n<ul>\n<li>\n<h2 id=\"canvassers-21\">Canvassers: 21</h2>\n</li>\n<li>\n<h2 id=\"doors-knocked-77\">Doors knocked: 77</h2>\n</li>\n<li>\n<h2 id=\"completed-conversations-23\">Completed conversations: 23</h2>\n<ul>\n<li>\n<h2 id=\"ended-against-2\">Ended against: 2</h2>\n</li>\n<li>\n<h2 id=\"ended-undecided-5\">Ended undecided: 5</h2>\n</li>\n<li>\n<h2 id=\"ended-supportive-16\">Ended supportive: 16</h2>\n</li>\n<li>\n<h2 id=\"moved-up-any-amount-9\">Moved up any amount: 9</h2>\n</li>\n<li>\n<h2 id=\"up-into-higher-bucket-5\">Up into higher bucket: 5</h2>\n</li>\n<li>\n<h2 id=\"bucket-move-rate-2941\">Bucket move rate: 29.41%</h2>\n</li>\n</ul>\n</li>\n<li>\n<h2 id=\"emotional-connections-33\">Emotional connections: 33</h2>\n</li>\n</ul>\n<div style=\"height: 24px;\"></div>\n<div style=\"height: 24px;\"></div>\n<div style=\"height: 24px;\"></div></span>"
+          }
         }
       ],
       "console": []
     },
     {
       "id": "ZHCJ",
-      "code_hash": "4b58f58b776f7f38ed0dd60d813e026c",
+      "code_hash": "9ad1b86e1e609ad9f2551fea0da9d3a8",
       "outputs": [
         {
-          "type": "error",
-          "ename": "ancestor-stopped",
-          "evalue": "This cell wasn't run because an ancestor was stopped with `mo.stop`: ",
-          "traceback": []
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"all-conversations\">All Conversations:</h1></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ROlb",
+      "code_hash": "e5f4793b30a29e8e3b195b8b8e192751",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<marimo-ui-element object-id='ROlb-3' random-id='e95411b2-0208-a55e-9f3c-b9b4b0c7fbc7'><marimo-table data-initial-value='[]' data-label='null' data-data='&quot;[{&#92;&quot;Voter File VANID&#92;&quot;:1732706,&#92;&quot;FirstName&#92;&quot;:&#92;&quot;Linda&#92;&quot;,&#92;&quot;DateCreated&#92;&quot;:&#92;&quot;11/22/2025&#92;&quot;,&#92;&quot;CanvassedBy&#92;&quot;:&#92;&quot;Thomas, Jacob&#92;&quot;,&#92;&quot;DC Iter: 1st Rating&#92;&quot;:&#92;&quot;0&#92;&quot;,&#92;&quot;DC Iter: Final Rate&#92;&quot;:&#92;&quot;0&#92;&quot;,&#92;&quot;DC Iter: Emo Connect&#92;&quot;:&#92;&quot;Yes&#92;&quot;,&#92;&quot;DC Iter: Duration&#92;&quot;:&#92;&quot;15-30 min&#92;&quot;},{&#92;&quot;Voter File VANID&#92;&quot;:8873548,&#92;&quot;FirstName&#92;&quot;:&#92;&quot;Andrew&#92;&quot;,&#92;&quot;DateCreated&#92;&quot;:&#92;&quot;11/22/2025&#92;&quot;,&#92;&quot;CanvassedBy&#92;&quot;:&#92;&quot;Costello, Jonathan&#92;&quot;,&#92;&quot;DC Iter: 1st Rating&#92;&quot;:&#92;&quot;5&#92;&quot;,&#92;&quot;DC Iter: Final Rate&#92;&quot;:&#92;&quot;5&#92;&quot;,&#92;&quot;DC Iter: Emo Connect&#92;&quot;:&#92;&quot;Yes&#92;&quot;,&#92;&quot;DC Iter: Duration&#92;&quot;:&#92;&quot;0-15 min&#92;&quot;},{&#92;&quot;Voter File VANID&#92;&quot;:567805,&#92;&quot;FirstName&#92;&quot;:&#92;&quot;Stephanie&#92;&quot;,&#92;&quot;DateCreated&#92;&quot;:&#92;&quot;10/18/2025&#92;&quot;,&#92;&quot;CanvassedBy&#92;&quot;:&#92;&quot;Deline, Stephen&#92;&quot;,&#92;&quot;DC Iter: 1st Rating&#92;&quot;:&#92;&quot;10&#92;&quot;,&#92;&quot;DC Iter: Final Rate&#92;&quot;:&#92;&quot;too supportive&#92;&quot;,&#92;&quot;DC Iter: Emo Connect&#92;&quot;:null,&#92;&quot;DC Iter: Duration&#92;&quot;:&#92;&quot;0-15 min&#92;&quot;},{&#92;&quot;Voter File VANID&#92;&quot;:1046027,&#92;&quot;FirstName&#92;&quot;:&#92;&quot;Lydia&#92;&quot;,&#92;&quot;DateCreated&#92;&quot;:&#92;&quot;10/16/2025&#92;&quot;,&#92;&quot;CanvassedBy&#92;&quot;:&#92;&quot;Breault, Chris&#92;&quot;,&#92;&quot;DC Iter: 1st Rating&#92;&quot;:&#92;&quot;10&#92;&quot;,&#92;&quot;DC Iter: Final Rate&#92;&quot;:&#92;&quot;too supportive&#92;&quot;,&#92;&quot;DC Iter: Emo Connect&#92;&quot;:null,&#92;&quot;DC Iter: Duration&#92;&quot;:null},{&#92;&quot;Voter File VANID&#92;&quot;:6586299,&#92;&quot;FirstName&#92;&quot;:&#92;&quot;Jason&#92;&quot;,&#92;&quot;DateCreated&#92;&quot;:&#92;&quot;11/22/2025&#92;&quot;,&#92;&quot;CanvassedBy&#92;&quot;:&#92;&quot;Lozada, Michael&#92;&quot;,&#92;&quot;DC Iter: 1st Rating&#92;&quot;:&#92;&quot;10&#92;&quot;,&#92;&quot;DC Iter: Final Rate&#92;&quot;:&#92;&quot;too supportive&#92;&quot;,&#92;&quot;DC Iter: Emo Connect&#92;&quot;:&#92;&quot;No&#92;&quot;,&#92;&quot;DC Iter: Duration&#92;&quot;:&#92;&quot;0-15 min&#92;&quot;},{&#92;&quot;Voter File VANID&#92;&quot;:9133839,&#92;&quot;FirstName&#92;&quot;:&#92;&quot;Xenia&#92;&quot;,&#92;&quot;DateCreated&#92;&quot;:&#92;&quot;11/22/2025&#92;&quot;,&#92;&quot;CanvassedBy&#92;&quot;:&#92;&quot;Hanson, Denise&#92;&quot;,&#92;&quot;DC Iter: 1st Rating&#92;&quot;:&#92;&quot;4&#92;&quot;,&#92;&quot;DC Iter: Final Rate&#92;&quot;:&#92;&quot;partial convo&#92;&quot;,&#92;&quot;DC Iter: Emo Connect&#92;&quot;:&#92;&quot;Yes&#92;&quot;,&#92;&quot;DC Iter: Duration&#92;&quot;:&#92;&quot;0-15 min&#92;&quot;},{&#92;&quot;Voter File VANID&#92;&quot;:1305241,&#92;&quot;FirstName&#92;&quot;:&#92;&quot;Ellen&#92;&quot;,&#92;&quot;DateCreated&#92;&quot;:&#92;&quot;10/18/2025&#92;&quot;,&#92;&quot;CanvassedBy&#92;&quot;:&#92;&quot;Topping, Vivian&#92;&quot;,&#92;&quot;DC Iter: 1st Rating&#92;&quot;:&#92;&quot;10&#92;&quot;,&#92;&quot;DC Iter: Final Rate&#92;&quot;:&#92;&quot;too supportive&#92;&quot;,&#92;&quot;DC Iter: Emo Connect&#92;&quot;:&#92;&quot;No&#92;&quot;,&#92;&quot;DC Iter: Duration&#92;&quot;:&#92;&quot;0-15 min&#92;&quot;},{&#92;&quot;Voter File VANID&#92;&quot;:6452593,&#92;&quot;FirstName&#92;&quot;:&#92;&quot;Nicolas&#92;&quot;,&#92;&quot;DateCreated&#92;&quot;:&#92;&quot;10/18/2025&#92;&quot;,&#92;&quot;CanvassedBy&#92;&quot;:&#92;&quot;Hutchins, Fran&#92;&quot;,&#92;&quot;DC Iter: 1st Rating&#92;&quot;:&#92;&quot;10&#92;&quot;,&#92;&quot;DC Iter: Final Rate&#92;&quot;:&#92;&quot;too supportive&#92;&quot;,&#92;&quot;DC Iter: Emo Connect&#92;&quot;:null,&#92;&quot;DC Iter: Duration&#92;&quot;:&#92;&quot;0-15 min&#92;&quot;},{&#92;&quot;Voter File VANID&#92;&quot;:7532664,&#92;&quot;FirstName&#92;&quot;:&#92;&quot;Felix&#92;&quot;,&#92;&quot;DateCreated&#92;&quot;:&#92;&quot;10/18/2025&#92;&quot;,&#92;&quot;CanvassedBy&#92;&quot;:&#92;&quot;Deline, Stephen&#92;&quot;,&#92;&quot;DC Iter: 1st Rating&#92;&quot;:&#92;&quot;10&#92;&quot;,&#92;&quot;DC Iter: Final Rate&#92;&quot;:&#92;&quot;too supportive&#92;&quot;,&#92;&quot;DC Iter: Emo Connect&#92;&quot;:&#92;&quot;Yes&#92;&quot;,&#92;&quot;DC Iter: Duration&#92;&quot;:&#92;&quot;0-15 min&#92;&quot;},{&#92;&quot;Voter File VANID&#92;&quot;:658353,&#92;&quot;FirstName&#92;&quot;:&#92;&quot;Dennis&#92;&quot;,&#92;&quot;DateCreated&#92;&quot;:&#92;&quot;11/22/2025&#92;&quot;,&#92;&quot;CanvassedBy&#92;&quot;:&#92;&quot;Rohn, Kat&#92;&quot;,&#92;&quot;DC Iter: 1st Rating&#92;&quot;:&#92;&quot;7&#92;&quot;,&#92;&quot;DC Iter: Final Rate&#92;&quot;:&#92;&quot;8&#92;&quot;,&#92;&quot;DC Iter: Emo Connect&#92;&quot;:&#92;&quot;Yes&#92;&quot;,&#92;&quot;DC Iter: Duration&#92;&quot;:&#92;&quot;0-15 min&#92;&quot;},{&#92;&quot;Voter File VANID&#92;&quot;:6955360,&#92;&quot;FirstName&#92;&quot;:&#92;&quot;Megan&#92;&quot;,&#92;&quot;DateCreated&#92;&quot;:&#92;&quot;11/22/2025&#92;&quot;,&#92;&quot;CanvassedBy&#92;&quot;:&#92;&quot;Crowe, Joseph&#92;&quot;,&#92;&quot;DC Iter: 1st Rating&#92;&quot;:&#92;&quot;10&#92;&quot;,&#92;&quot;DC Iter: Final Rate&#92;&quot;:&#92;&quot;10&#92;&quot;,&#92;&quot;DC Iter: Emo Connect&#92;&quot;:null,&#92;&quot;DC Iter: Duration&#92;&quot;:&#92;&quot;0-15 min&#92;&quot;}]&quot;' data-total-rows='68' data-total-columns='8' data-max-columns='50' data-banner-text='&quot;&quot;' data-pagination='true' data-page-size='11' data-field-types='[[&quot;Voter File VANID&quot;,[&quot;integer&quot;,&quot;i64&quot;]],[&quot;FirstName&quot;,[&quot;string&quot;,&quot;str&quot;]],[&quot;DateCreated&quot;,[&quot;string&quot;,&quot;str&quot;]],[&quot;CanvassedBy&quot;,[&quot;string&quot;,&quot;str&quot;]],[&quot;DC Iter: 1st Rating&quot;,[&quot;string&quot;,&quot;str&quot;]],[&quot;DC Iter: Final Rate&quot;,[&quot;string&quot;,&quot;str&quot;]],[&quot;DC Iter: Emo Connect&quot;,[&quot;string&quot;,&quot;str&quot;]],[&quot;DC Iter: Duration&quot;,[&quot;string&quot;,&quot;str&quot;]]]' data-show-filters='true' data-show-download='true' data-show-column-summaries='true' data-show-data-types='true' data-show-page-size-selector='true' data-show-column-explorer='true' data-show-chart-builder='true' data-row-headers='[]' data-has-stable-row-id='false' data-lazy='false' data-preload='false' data-download-file-name='&quot;df&quot;'></marimo-table></marimo-ui-element>"
+          }
         }
       ],
       "console": []
