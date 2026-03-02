@@ -261,14 +261,14 @@ def _(ignore_rows, mo):
     """)
 
     get_results
-    return
+    return (get_results_button,)
 
 
 @app.cell
-def _(convos, dropdowns, num_knocks, pl):
-    # mo.stop(
-    #     not get_results_button.value,  # mo.md("**Submit the form to continue.**")
-    # )
+def _(convos, dropdowns, get_results_button, mo, num_knocks, pl):
+    mo.stop(
+        not get_results_button.value,  # mo.md("**Submit the form to continue.**")
+    )
 
     van_id = dropdowns["van_id"].value
     canvasser = dropdowns["canvaser"].value
@@ -282,22 +282,53 @@ def _(convos, dropdowns, num_knocks, pl):
     total_conversations = convos[van_id].n_unique()
     completed_conversations = convos[final_rating].count()
     partial_conversations = total_conversations - completed_conversations
+
     end_against = convos.filter(pl.col(final_rating) <= "3").height
     end_undecided = convos.filter(
         (pl.col(final_rating) >= "4") & (pl.col(final_rating) <= "6")
     ).height
     end_supportive = convos.filter(pl.col(final_rating) >= "7").height
+
     moved_up_at_all = convos.select(
         (pl.col(final_rating).cast(pl.Int64) > pl.col(first_rating).cast(pl.Int64))
         .fill_null(False)
         .sum()
     ).item()
 
-    moved_into_higher_bucket = None
-    moved_low_to_high = None
-    moved_med_to_high = None
-    moved_low_to_high = None
-    movement_rate = None
+    moved_low_to_high = convos.select(
+        (
+            pl.col(first_rating).cast(pl.Int64).is_between(0, 3)
+            & pl.col(final_rating).cast(pl.Int64).is_between(7, 10)
+        )
+        .fill_null(False)
+        .sum()
+    ).item()
+    moved_mid_to_high = convos.select(
+        (
+            pl.col(first_rating).cast(pl.Int64).is_between(4, 6)
+            & pl.col(final_rating).cast(pl.Int64).is_between(7, 10)
+        )
+        .fill_null(False)
+        .sum()
+    ).item()
+    moved_low_to_mid = convos.select(
+        (
+            pl.col(first_rating).cast(pl.Int64).is_between(0, 3)
+            & pl.col(final_rating).cast(pl.Int64).is_between(4, 6)
+        )
+        .fill_null(False)
+        .sum()
+    ).item()
+
+    moved_into_higher_bucket = sum(
+        [moved_low_to_high, moved_mid_to_high, moved_low_to_mid]
+    )
+    starting_tens = convos.filter(pl.col(first_rating) == "10").height
+    movement_rate = round(
+        (moved_into_higher_bucket / (completed_conversations - starting_tens))
+        * 100,
+        2,
+    )
     emotional_connections = convos.filter(pl.col(emo_connect) == "Yes").height
     return (
         completed_conversations,
@@ -338,7 +369,7 @@ def _(
         - ##Ended supportive: {end_supportive}\n
         - ##Moved up any amount: {moved_up_at_all}\n
         - ##Up into higher bucket: {moved_into_higher_bucket}\n
-        - ##Bucket move rate: {movement_rate}\n
+        - ##Bucket move rate: {movement_rate}%\n
         - ##Emotional connections: {emotional_connections}\n
 
         <div style="height: 24px;"></div>
