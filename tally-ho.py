@@ -76,21 +76,90 @@ def _(df, pl):
         aggregate_function="first",
         sort_columns=True,  # ensures predictable order
     )
+    return (pivoted,)
 
-    readable_cols = [
-        "Voter File VANID",
-        "FirstName",
-        "DateCreated",
-        "CanvassedBy",
-    ] + [c for c in sorted(df_w_cols["question_col"].unique())]
-    # readable_cols = ", ".join(f'"{c}"' for c in readable_cols)
 
-    all_convos = pivoted.select(readable_cols)
-    return (all_convos,)
+@app.cell
+def _(df, mo, pivoted):
+    df
+
+    # Get available columns from your dataframe
+    columns = pivoted.columns
+
+    # Define logical names and default column mappings
+    col_defaults = {
+        "van_id": "Voter File VANID",
+        "person_name": "FirstName",
+        "date": "DateCreated",
+        "canvaser": "CanvassedBy",
+        "first_rating": "DC Iter: 1st Rating",
+        "final_rating": "DC Iter: Final Rate",
+        "emo_connect": "DC Iter: Emo Connect",
+        "duration": "DC Iter: Duration",
+    }
+
+    # Create a dictionary to hold dropdown widgets dynamically
+    dropdowns = {}
+
+    for logical_name, default_name in col_defaults.items():
+        dropdowns[logical_name] = mo.ui.dropdown(
+            columns,
+            value=default_name if default_name in columns else None,
+            label="",
+        )
+
+    # Generate the Markdown display dynamically
+    map_columns_md = mo.md(f"""
+    # Step 3: Map Columns (if not populated)
+
+    ### Please map your dataset columns:
+
+    - **Voter ID:** {dropdowns["van_id"]}
+    - **First Name:** {dropdowns["person_name"]}
+    - **Date Created:** {dropdowns["date"]}
+    - **Canvasser:** {dropdowns["canvaser"]}
+    - **First Rating:** {dropdowns["first_rating"]}
+    - **Final Rating:** {dropdowns["final_rating"]}
+    - **Emotional Connection:** {dropdowns["emo_connect"]}
+    - **Duration:** {dropdowns["duration"]}
+
+    <div style="height: 24px;"></div>
+
+    """)
+
+    map_columns_md
+    return dropdowns, map_columns_md
+
+
+@app.cell
+def _(map_columns_md, mo):
+    map_columns_md
+
+    process_file_button = mo.ui.run_button(label="process file")
+
+    process_file = mo.md(f"""
+        {process_file_button}
+
+        <div style="height: 24px;"></div>
+
+
+    """)
+
+    process_file
+    return (process_file_button,)
 
 
 @app.cell(hide_code=True)
-def _(all_convos, df, mo, num_knocks):
+def _(df, dropdowns, mo, num_knocks, pivoted, process_file_button):
+    mo.stop(
+        not process_file_button.value,  # mo.md("**Submit the form to continue.**")
+    )
+
+    readable_cols = [selection.value for selection in dropdowns.values()]
+    # readable_cols = ", ".join(f'"{c}"' for c in readable_cols)
+
+    all_convos = pivoted.select(readable_cols)
+
     num_survey_rows = df.height
     num_convo_rows = all_convos.height
 
@@ -111,7 +180,7 @@ def _(all_convos, df, mo, num_knocks):
     """)
 
     upload_confirmation
-    return (upload_confirmation,)
+    return all_convos, upload_confirmation
 
 
 @app.cell(hide_code=True)
@@ -119,7 +188,7 @@ def _(mo, upload_confirmation):
     upload_confirmation
 
     mo.md(r"""
-    # Step 3 (optional): Select Duplicate Entries to Ignore
+    # Step 4 (optional): Select Duplicate Entries to Ignore
     """)
     return
 
@@ -174,71 +243,12 @@ def _(mo):
 
 
 @app.cell
-def _(convos, mo):
-    columns = convos.columns
-
-    col_defaults = {
-        "van_id": "Voter File VANID",
-        "canvaser": "CanvassedBy",
-        "first_rating": "DC Iter: 1st Rating",
-        "final_rating": "DC Iter: Final Rate",
-        "emo_connect": "DC Iter: Emo Connect",
-    }
-
-    map_van_id = mo.ui.dropdown(
-        columns,
-        value=col_defaults["van_id"]
-        if col_defaults["van_id"] in columns
-        else None,
-        label="",
-    )
-    map_canvasser = mo.ui.dropdown(
-        columns,
-        value=col_defaults["canvaser"]
-        if col_defaults["canvaser"] in columns
-        else None,
-        label="",
-    )
-    map_first_rating = mo.ui.dropdown(
-        columns,
-        value=col_defaults["first_rating"]
-        if col_defaults["first_rating"] in columns
-        else None,
-        label="",
-    )
-    map_final_rating = mo.ui.dropdown(
-        columns,
-        value=col_defaults["final_rating"]
-        if col_defaults["final_rating"] in columns
-        else None,
-        label="",
-    )
-    map_emo_connect = mo.ui.dropdown(
-        columns,
-        value=col_defaults["emo_connect"]
-        if col_defaults["emo_connect"] in columns
-        else None,
-        label="",
-    )
+def _(ignore_rows, mo):
+    ignore_rows
 
     get_results_button = mo.ui.run_button(label="generate results")
 
-    map_columns = mo.md(f"""
-        # Step 4: Map Columns (if not populated)
-
-        ### Please map your dataset columns:
-
-        - **Voter ID:** {map_van_id}
-        - **Canvasser:** {map_canvasser}
-        - **First Rating:** {map_first_rating}
-        - **Final Rating:** {map_final_rating}
-        - **Emotional Connection:** {map_emo_connect}
-
-        <div style="height: 24px;"></div>
-        <div style="height: 24px;"></div>
-        <div style="height: 24px;"></div>
-
-
+    get_results = mo.md(f"""
         # Step 5: Get Results!
         {get_results_button}
 
@@ -247,39 +257,21 @@ def _(convos, mo):
 
     """)
 
-    map_columns
-    return (
-        get_results_button,
-        map_canvasser,
-        map_emo_connect,
-        map_final_rating,
-        map_first_rating,
-        map_van_id,
-    )
+    get_results
+    return (get_results_button,)
 
 
 @app.cell
-def _(
-    convos,
-    get_results_button,
-    map_canvasser,
-    map_emo_connect,
-    map_final_rating,
-    map_first_rating,
-    map_van_id,
-    mo,
-    num_knocks,
-    pl,
-):
+def _(convos, dropdowns, get_results_button, mo, num_knocks, pl):
     mo.stop(
         not get_results_button.value,  # mo.md("**Submit the form to continue.**")
     )
 
-    van_id = map_van_id.value if map_van_id.value else None
-    canvasser = map_canvasser.value if map_canvasser.value else None
-    first_rating = map_first_rating.value if map_first_rating.value else None
-    final_rating = map_final_rating.value if map_final_rating.value else None
-    emo_connect = map_emo_connect.value if map_emo_connect.value else None
+    van_id = dropdowns["van_id"].value
+    canvasser = dropdowns["canvaser"].value
+    first_rating = dropdowns["first_rating"].value
+    final_rating = dropdowns["final_rating"].value
+    emo_connect = dropdowns["emo_connect"].value
 
     # Then you can do
     num_canvassers = convos[canvasser].n_unique()
