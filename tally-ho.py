@@ -360,7 +360,7 @@ def _(
     movement_rate = round(
         (moved_into_higher_bucket / (completed_conversations - starting_tens))
         * 100,
-        2,
+        1,
     )
     emotional_connections = convos.filter(pl.col(emo_connect) == "Yes").height
     return (
@@ -394,16 +394,16 @@ def _(
     results = mo.md(f"""
         # RESULTS 🎉🎉🎉
 
-        - ##Canvassers: {num_canvassers}\n
-        - ##Doors knocked: {doors_knocked.value}\n
-        - ##Completed conversations: {completed_conversations}\n
-            - ##Ended against: {end_against}\n
-            - ##Ended undecided: {end_undecided}\n
-            - ##Ended supportive: {end_supportive}\n
-            - ##Moved up any amount: {moved_up_at_all}\n
-            - ##Up into higher bucket: {moved_into_higher_bucket}\n
-            - ##Bucket move rate: {movement_rate}%\n
-        - ##Emotional connections: {emotional_connections}\n
+        - ##💃🏽 Canvassers: {num_canvassers}\n
+        - ##🚪 Doors knocked: {doors_knocked.value}\n
+        - ##✅ Completed conversations: {completed_conversations}\n
+            - ##👎 Ended against (0-3): {end_against}\n
+            - ##🤔 Ended undecided (4-6): {end_undecided}\n
+            - ##👍 Ended supportive (7-10): {end_supportive}\n
+            - ##⬆️ Moved up any amount: {moved_up_at_all}\n
+            - ##🪣 Up into higher bucket: {moved_into_higher_bucket}\n
+            - ##📈 Bucket move rate: {movement_rate}%\n
+        - ##🌈💙 Emotional connections: {emotional_connections}\n
 
         <div style="height: 24px;"></div>
         <div style="height: 24px;"></div>
