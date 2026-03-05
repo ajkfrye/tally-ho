@@ -40,13 +40,16 @@ def _():
 
 
 @app.cell
-def _(BytesIO, f, pl):
-    df = pl.read_csv(BytesIO(f.contents()))
+def _(BytesIO, duckdb, f):
+    # df = pl.read_csv(BytesIO(f.contents()))
+    df = duckdb.read_csv(BytesIO(f.contents())).pl()
+    # df = duckdb.sql(f"""SELECT * FROM read_csv_auto(?)""", [f.contents()]).pl
+    df.columns
     return (df,)
 
 
 @app.cell
-def _(df, pl):
+def _(df, duckdb):
     stacked_cols = {
         "SurveyQuestionId",
         "SurveyResponseId",
@@ -60,13 +63,14 @@ def _(df, pl):
     index_cols = [c for c in df.columns if c not in stacked_cols]
 
     # Create stable pivot column: ID + Name
-    df_w_cols = df.with_columns(
-        (
-            pl.col("SurveyQuestionLongName")
-            # + "__"
-            # + pl.col("SurveyQuestionId").cast(pl.Utf8)
-        ).alias("question_col")
-    )
+    # df_w_cols = df.with_columns(
+    #     (
+    #         pl.col("SurveyQuestionLongName")
+    #         # + "__"
+    #         # + pl.col("SurveyQuestionId").cast(pl.Utf8)
+    #     ).alias("question_col")
+    # )
+    df_w_cols = duckdb.sql(f"""SELECT *,"SurveyQuestionLongName" AS question_col FROM df""").pl()
 
     # Pivot
     pivoted = df_w_cols.pivot(
@@ -401,7 +405,7 @@ def _(
             - ##🤔 Ended undecided (4-6): {end_undecided}\n
             - ##👍 Ended supportive (7-10): {end_supportive}\n
             - ##⬆️ Moved up any amount: {moved_up_at_all}\n
-            - ##🪣 Up into higher bucket: {moved_into_higher_bucket}\n
+            - ##🪣 Moved into higher bucket: {moved_into_higher_bucket}\n
             - ##📈 Bucket move rate: {movement_rate}%\n
         - ##🌈💙 Emotional connections: {emotional_connections}\n
 
