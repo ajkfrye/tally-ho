@@ -44,12 +44,13 @@ def _(BytesIO, duckdb, f):
     # df = pl.read_csv(BytesIO(f.contents()))
     df = duckdb.read_csv(BytesIO(f.contents())).pl()
     # df = duckdb.sql(f"""SELECT * FROM read_csv_auto(?)""", [f.contents()]).pl
-    df.columns
+    df
     return (df,)
 
 
 @app.cell
 def _(df, duckdb):
+    # stacked columns
     stacked_cols = {
         "SurveyQuestionId",
         "SurveyResponseId",
@@ -59,27 +60,75 @@ def _(df, duckdb):
         "SurveyResponseName",
     }
 
-    # Derive index columns dynamically
-    index_cols = [c for c in df.columns if c not in stacked_cols]
 
-    # Create stable pivot column: ID + Name
-    # df_w_cols = df.with_columns(
-    #     (
-    #         pl.col("SurveyQuestionLongName")
-    #         # + "__"
-    #         # + pl.col("SurveyQuestionId").cast(pl.Utf8)
-    #     ).alias("question_col")
-    # )
-    df_w_cols = duckdb.sql(f"""SELECT *,"SurveyQuestionLongName" AS question_col FROM df""").pl()
+    # grouping columns
+    group_cols = [
+        '"Voter File VANID"',
+        '"FirstName"',
+        '"LastName"',
+        '"DateCreated"',
+        '"DateCanvassed"',
+        '"CanvassedBy"',
+    ]
 
-    # Pivot
-    pivoted = df_w_cols.pivot(
-        index=index_cols,
-        on="question_col",
-        values="SurveyResponseName",
-        aggregate_function="first",
-        sort_columns=True,  # ensures predictable order
+    # question column
+    question_col = "SurveyQuestionLongName"
+    answer_col = "SurveyResponseName"
+
+    # 1️⃣ get distinct questions dynamically
+    questions = [ 
+        row[0] for row in duckdb.sql(f"""
+            SELECT DISTINCT "{question_col}"
+            FROM df
+            ORDER BY 1
+        """).fetchall()
+    ]
+
+    # 2️⃣ build conditional pivot columns
+    pivot_cols = ", ".join(
+        f'first("{answer_col}") FILTER (WHERE "{question_col}" = \'{q}\') AS "{q}"'
+        for q in questions
     )
+
+    # 3️⃣ execute query and get Polars dataframe
+    pivoted = duckdb.sql(f"""
+        SELECT {', '.join(group_cols)}, {pivot_cols}
+        FROM df
+        GROUP BY {', '.join(group_cols)}
+    """).pl()
+
+    pivoted
+
+    # test_questions = duckdb.sql(f"""
+    #     SELECT DISTINCT "{question_col}"
+    #     FROM df
+    #     ORDER BY 1
+    # """)
+        # .pl()["SurveyQuestionLongName"].to_list()
+    # print(test_questions.fetchall())
+    # print([q[0] for q in test_questions.fetchall()])
+
+    # # Derive index columns dynamically
+    # index_cols = [c for c in df.columns if c not in stacked_cols]
+
+    # # Create stable pivot column: ID + Name
+    # # df_w_cols = df.with_columns(
+    # #     (
+    # #         pl.col("SurveyQuestionLongName")
+    # #         # + "__"
+    # #         # + pl.col("SurveyQuestionId").cast(pl.Utf8)
+    # #     ).alias("question_col")
+    # # )
+    # df_w_cols = duckdb.sql(f"""SELECT *,"SurveyQuestionLongName" AS question_col FROM df""").pl()
+
+    # # Pivot
+    # pivoted = df_w_cols.pivot(
+    #     index=index_cols,
+    #     on="question_col",
+    #     values="SurveyResponseName",
+    #     aggregate_function="first",
+    #     sort_columns=True,  # ensures predictable order
+    # )
     return (pivoted,)
 
 
