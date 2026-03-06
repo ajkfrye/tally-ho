@@ -1,6 +1,6 @@
 import marimo
 
-__generated_with = "0.20.2"
+__generated_with = "0.20.4"
 app = marimo.App(width="full", sql_output="polars")
 
 
@@ -42,7 +42,7 @@ def _():
 @app.cell
 def _(BytesIO, duckdb, f):
     # df = pl.read_csv(BytesIO(f.contents()))
-    df = duckdb.read_csv(BytesIO(f.contents())).pl()
+    df = duckdb.read_csv(BytesIO(f.contents()))
     # df = duckdb.sql(f"""SELECT * FROM read_csv_auto(?)""", [f.contents()]).pl
     df
     return (df,)
@@ -62,14 +62,14 @@ def _(df, duckdb):
 
 
     # grouping columns
-    group_cols = [
-        '"Voter File VANID"',
-        '"FirstName"',
-        '"LastName"',
-        '"DateCreated"',
-        '"DateCanvassed"',
-        '"CanvassedBy"',
-    ]
+    group_cols = ", ".join([f'"{col}"' for col in [
+            "Voter File VANID",
+            "FirstName",
+            "LastName",
+            "DateCreated",
+            "DateCanvassed",
+            "CanvassedBy",
+    ]])
 
     # question column
     question_col = "SurveyQuestionLongName"
@@ -92,9 +92,9 @@ def _(df, duckdb):
 
     # 3️⃣ execute query and get Polars dataframe
     pivoted = duckdb.sql(f"""
-        SELECT {', '.join(group_cols)}, {pivot_cols}
+        SELECT {group_cols}, {pivot_cols}
         FROM df
-        GROUP BY {', '.join(group_cols)}
+        GROUP BY {group_cols}
     """).pl()
 
     pivoted
@@ -217,7 +217,7 @@ def _(dropdowns, map_columns_md, mo):
 
 
 @app.cell(hide_code=True)
-def _(df, dropdowns, mo, num_knocks, pivoted, process_file_button):
+def _(df, dropdowns, duckdb, mo, num_knocks, pivoted, process_file_button):
     mo.stop(
         not process_file_button.value,  # mo.md("**Submit the form to continue.**")
     )
@@ -227,7 +227,7 @@ def _(df, dropdowns, mo, num_knocks, pivoted, process_file_button):
 
     all_convos = pivoted.select(readable_cols)
 
-    num_survey_rows = df.height
+    num_survey_rows = duckdb.sql("select count(*) from df").fetchone()[0]
     num_convo_rows = all_convos.height
 
     knocks_validation = (
