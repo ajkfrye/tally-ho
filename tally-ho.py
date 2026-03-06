@@ -216,41 +216,62 @@ def _(mo, upload_confirmation):
     upload_confirmation
 
     mo.md(r"""
-    # Step 4 (optional): Select Duplicate Entries to Ignore
+    # Step 4 (optional): Handle/Ignore Duplicate & NULL Entries
     """)
     return
 
 
 @app.cell(hide_code=True)
-def _(all_convos, duckdb, mo, upload_confirmation, van_id):
+def _(
+    all_convos,
+    duckdb,
+    final_rating,
+    first_rating,
+    mo,
+    upload_confirmation,
+    van_id,
+):
     # Duplicate entry check
     upload_confirmation
 
-    duplicates = duckdb.sql(f"""
-        SELECT *
-        FROM all_convos
-        WHERE "{van_id}" IN (
+    duplicate_nulls = duckdb.sql(f"""
+        SELECT 
+               CASE
+                   WHEN dup_van."{van_id}" IS NOT NULL 
+                        AND (ac."{first_rating}" IS NULL OR ac."{final_rating}" IS NULL)
+                        THEN 'duplicate & null scale'
+                   WHEN dup_van."{van_id}" IS NOT NULL THEN 'duplicate'
+                   WHEN ac."{first_rating}" IS NULL OR ac."{final_rating}" IS NULL THEN 'null scale'
+               END AS error,
+               ac.*
+        FROM all_convos ac
+        LEFT JOIN (
             SELECT "{van_id}"
             FROM all_convos
             GROUP BY "{van_id}"
             HAVING COUNT(*) > 1
-        ) ORDER BY "{van_id}";
+        ) dup_van
+        ON ac."{van_id}" = dup_van."{van_id}"
+        WHERE dup_van."{van_id}" IS NOT NULL
+           OR ac."{first_rating}" IS NULL
+           OR ac."{final_rating}" IS NULL
+        ORDER BY ac."{van_id}", error;
     """).pl()
 
-    dup_rows = mo.ui.table(duplicates, selection="multi")
-    dup_rows
-    return (dup_rows,)
+    dup_null_rows = mo.ui.table(duplicate_nulls, selection="multi", page_size=100)
+    dup_null_rows
+    return (dup_null_rows,)
 
 
 @app.cell
-def _(all_convos, duckdb, dup_rows, final_rating, first_rating, mo):
+def _(all_convos, duckdb, dup_null_rows, final_rating, first_rating, mo):
     # Fill final tables for metric calculations
-    ignore_rows = dup_rows.value
+    ignore_rows = dup_null_rows.value
 
     # remove where/and lines in convos query later when final_rating col is just numbers
     convos = duckdb.sql(f"""
         SELECT * FROM all_convos
-        EXCEPT SELECT * FROM ignore_rows
+        EXCEPT SELECT * EXCLUDE("error") FROM ignore_rows
     """)
 
     scale_ratings = duckdb.sql(f"""
