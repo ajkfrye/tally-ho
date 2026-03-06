@@ -6,6 +6,6 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "fsspec>=2026.2.0",
-    "marimo[recommended]>=0.20.2",
+    "marimo[recommended]>=0.20.4",
     "numpy>=2.4.2",
 ]
