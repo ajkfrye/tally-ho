@@ -10,6 +10,7 @@ def _():
     import duckdb
     import polars as pl
     from io import BytesIO
+    import numpy
 
     block_output = None
 
@@ -17,12 +18,12 @@ def _():
     f = mo.ui.file(
         kind="area",
         filetypes=[".csv"],
-        multiple=True,
-        label="## Drag and drop files here, or click to open file browser",
+        multiple=False,
+        label="## Drag and drop file here, or click to open file browser",
     )
-    num_knocks = mo.ui.number(start=None, label="### Doors knocked:")
 
-    step_1_and_2 = mo.md(f"""
+    num_knocks = mo.ui.number(start=None, label="### Doors knocked:")
+    knock_entry = mo.md(f"""
     # Step 1 (optional): Enter Number of Doors Knocked
     ### *find this number in the mini-van report*
     {num_knocks}
@@ -35,49 +36,40 @@ def _():
     {f}
 
     """)
-    step_1_and_2
-    return BytesIO, duckdb, f, mo, num_knocks, pl
+    knock_entry
+    return BytesIO, duckdb, f, mo, num_knocks
 
 
 @app.cell
-def _(BytesIO, duckdb, f):
-    # df = pl.read_csv(BytesIO(f.contents()))
+def _(BytesIO, duckdb, f, mo):
+    mo.stop(not f.value)
     df = duckdb.read_csv(BytesIO(f.contents()))
-    # df = duckdb.sql(f"""SELECT * FROM read_csv_auto(?)""", [f.contents()]).pl
-    df
     return (df,)
 
 
 @app.cell
 def _(df, duckdb):
-    # stacked columns
-    stacked_cols = {
-        "SurveyQuestionId",
-        "SurveyResponseId",
-        "Cycle",
-        "SurveyQuestionType",
-        "SurveyQuestionLongName",
-        "SurveyResponseName",
-    }
-
+    # Pivotting
 
     # grouping columns
-    group_cols = ", ".join([f'"{col}"' for col in [
-            "Voter File VANID",
-            "FirstName",
-            "LastName",
-            "DateCreated",
-            "DateCanvassed",
-            "CanvassedBy",
-    ]])
+    group_cols = [
+        "Voter File VANID",
+        "FirstName",
+        "LastName",
+        "DateCreated",
+        "DateCanvassed",
+        "CanvassedBy",
+    ]
+    group_cols = ", ".join(f'"{col}"' for col in group_cols)
 
     # question column
     question_col = "SurveyQuestionLongName"
     answer_col = "SurveyResponseName"
 
     # 1️⃣ get distinct questions dynamically
-    questions = [ 
-        row[0] for row in duckdb.sql(f"""
+    questions = [
+        row[0]
+        for row in duckdb.sql(f"""
             SELECT DISTINCT "{question_col}"
             FROM df
             ORDER BY 1
@@ -95,45 +87,13 @@ def _(df, duckdb):
         SELECT {group_cols}, {pivot_cols}
         FROM df
         GROUP BY {group_cols}
-    """).pl()
-
-    pivoted
-
-    # test_questions = duckdb.sql(f"""
-    #     SELECT DISTINCT "{question_col}"
-    #     FROM df
-    #     ORDER BY 1
-    # """)
-        # .pl()["SurveyQuestionLongName"].to_list()
-    # print(test_questions.fetchall())
-    # print([q[0] for q in test_questions.fetchall()])
-
-    # # Derive index columns dynamically
-    # index_cols = [c for c in df.columns if c not in stacked_cols]
-
-    # # Create stable pivot column: ID + Name
-    # # df_w_cols = df.with_columns(
-    # #     (
-    # #         pl.col("SurveyQuestionLongName")
-    # #         # + "__"
-    # #         # + pl.col("SurveyQuestionId").cast(pl.Utf8)
-    # #     ).alias("question_col")
-    # # )
-    # df_w_cols = duckdb.sql(f"""SELECT *,"SurveyQuestionLongName" AS question_col FROM df""").pl()
-
-    # # Pivot
-    # pivoted = df_w_cols.pivot(
-    #     index=index_cols,
-    #     on="question_col",
-    #     values="SurveyResponseName",
-    #     aggregate_function="first",
-    #     sort_columns=True,  # ensures predictable order
-    # )
+    """).to_view("pivoted")
     return (pivoted,)
 
 
 @app.cell
 def _(df, mo, pivoted):
+    # Mapping columns
     df
 
     # Get available columns from your dataframe
@@ -186,6 +146,7 @@ def _(df, mo, pivoted):
 
 @app.cell
 def _(dropdowns, map_columns_md, mo):
+    # Button to process columns
     map_columns_md
 
     # column titles (strings)
@@ -223,12 +184,12 @@ def _(df, dropdowns, duckdb, mo, num_knocks, pivoted, process_file_button):
     )
 
     readable_cols = [selection.value for selection in dropdowns.values()]
-    # readable_cols = ", ".join(f'"{c}"' for c in readable_cols)
+    readable_cols = ", ".join(f'"{c}"' for c in readable_cols)
 
-    all_convos = pivoted.select(readable_cols)
+    all_convos = duckdb.sql(f"select {readable_cols} from pivoted")
 
     num_survey_rows = duckdb.sql("select count(*) from df").fetchone()[0]
-    num_convo_rows = all_convos.height
+    num_convo_rows = duckdb.sql("select count(*) from pivoted").fetchone()[0]
 
     knocks_validation = (
         "❌ No knocks entered above\n"
@@ -261,19 +222,20 @@ def _(mo, upload_confirmation):
 
 
 @app.cell(hide_code=True)
-def _(all_convos, mo, upload_confirmation):
+def _(all_convos, duckdb, mo, upload_confirmation, van_id):
+    # Duplicate entry check
     upload_confirmation
 
-    duplicates = mo.sql(f"""
+    duplicates = duckdb.sql(f"""
         SELECT *
         FROM all_convos
-        WHERE "Voter File VANID" IN (
-            SELECT "Voter File VANID"
+        WHERE "{van_id}" IN (
+            SELECT "{van_id}"
             FROM all_convos
-            GROUP BY "Voter File VANID"
+            GROUP BY "{van_id}"
             HAVING COUNT(*) > 1
-        ) ORDER BY "Voter File VANID";
-    """)
+        ) ORDER BY "{van_id}";
+    """).pl()
 
     dup_rows = mo.ui.table(duplicates, selection="multi")
     dup_rows
@@ -282,30 +244,34 @@ def _(all_convos, mo, upload_confirmation):
 
 @app.cell
 def _(all_convos, duckdb, dup_rows, final_rating, first_rating, mo):
+    # Fill final tables for metric calculations
     ignore_rows = dup_rows.value
 
     # remove where/and lines in convos query later when final_rating col is just numbers
     convos = duckdb.sql(f"""
         SELECT * FROM all_convos
         EXCEPT SELECT * FROM ignore_rows
-    """).pl()
+    """)
 
     scale_ratings = duckdb.sql(f"""
         SELECT
             TRY_CAST("{first_rating}" AS INTEGER) AS first_rating,
             TRY_CAST("{final_rating}" AS INTEGER) AS final_rating
         FROM convos
-        WHERE TRY_CAST("{final_rating}" AS INTEGER) IS NOT NULL
-    """).pl()
+        WHERE
+            TRY_CAST("{first_rating}" AS INTEGER) IS NOT NULL
+            AND TRY_CAST("{final_rating}" AS INTEGER) IS NOT NULL
+    """)
 
     mo.md(f"""
     ## Selected rows to ignore for metric results:
     """)
-    return convos, ignore_rows, scale_ratings
+    return convos, ignore_rows
 
 
 @app.cell
 def _(ignore_rows):
+    # Show selected rows to ignore key metrics
     ignore_rows
     return
 
@@ -326,6 +292,7 @@ def _():
 
 @app.cell
 def _(ignore_rows, mo):
+    # Button to generate results
     ignore_rows
 
     get_results_button = mo.ui.run_button(label="generate results")
@@ -346,84 +313,89 @@ def _(ignore_rows, mo):
 @app.cell
 def _(
     canvasser,
-    convos,
+    duckdb,
     emo_connect,
     get_results_button,
     mo,
     num_knocks,
-    pl,
-    scale_ratings,
     van_id,
 ):
+    # Metrics calculations
     mo.stop(
         not get_results_button.value,  # mo.md("**Submit the form to continue.**")
     )
 
-    # Then you can do
-    num_canvassers = convos[canvasser].n_unique()
-    doors_knocked = num_knocks
-    total_conversations = convos[van_id].n_unique()
-    completed_conversations = scale_ratings["final_rating"].count()
+
+    def result(sql_string):
+        return duckdb.sql(f"{sql_string}").fetchone()[0]
+
+
+    num_canvassers = result(
+        f"""select count(distinct "{canvasser}") from convos"""
+    )
+    doors_knocked = num_knocks.value
+    total_conversations = result(
+        f"""select count(distinct "{van_id}") from convos"""
+    )
+
+    completed_conversations = result(f"""
+        select count(*) from scale_ratings
+        where
+            first_rating is not null
+            and final_rating is not null
+    """)
     partial_conversations = total_conversations - completed_conversations
 
-    end_against = scale_ratings.filter(pl.col("final_rating") <= 3).height
-    end_undecided = scale_ratings.filter(
-        (pl.col("final_rating") >= 4) & (pl.col("final_rating") <= 6)
-    ).height
-    end_supportive = scale_ratings.filter(pl.col("final_rating") >= 7).height
-
-    moved_up_at_all = scale_ratings.select(
-        (
-            pl.col("final_rating").cast(pl.Int64)
-            > pl.col("first_rating").cast(pl.Int64)
-        )
-        .fill_null(False)
-        .sum()
-    ).item()
-
-    moved_low_to_high = scale_ratings.select(
-        (
-            pl.col("first_rating").cast(pl.Int64).is_between(0, 3)
-            & pl.col("final_rating").cast(pl.Int64).is_between(7, 10)
-        )
-        .fill_null(False)
-        .sum()
-    ).item()
-    moved_mid_to_high = scale_ratings.select(
-        (
-            pl.col("first_rating").cast(pl.Int64).is_between(4, 6)
-            & pl.col("final_rating").cast(pl.Int64).is_between(7, 10)
-        )
-        .fill_null(False)
-        .sum()
-    ).item()
-    moved_low_to_mid = scale_ratings.select(
-        (
-            pl.col("first_rating").cast(pl.Int64).is_between(0, 3)
-            & pl.col("final_rating").cast(pl.Int64).is_between(4, 6)
-        )
-        .fill_null(False)
-        .sum()
-    ).item()
-
-    moved_into_higher_bucket = sum(
-        [moved_low_to_high, moved_mid_to_high, moved_low_to_mid]
+    end_against = result(
+        f"""select count(*) from scale_ratings where final_rating <= 3"""
     )
-    starting_tens = scale_ratings.filter(pl.col("first_rating") == 10).height
-    movement_rate = round(
-        (moved_into_higher_bucket / (completed_conversations - starting_tens))
-        * 100,
-        1,
+    end_undecided = result(f"""
+        select count(*) from scale_ratings
+        where final_rating >= 4 and final_rating <= 6
+    """)
+    end_supportive = result(
+        f"""select count(*) from scale_ratings where final_rating >= 7"""
     )
-    emotional_connections = convos.filter(pl.col(emo_connect) == "Yes").height
+
+    moved_up_at_all = result(f"""
+        select count(*) from scale_ratings
+        where final_rating > first_rating
+    """)
+
+    low_to_high = result(f"""
+        select count(*) from scale_ratings
+        where first_rating <= 3 and final_rating >= 7
+    """)
+
+    mid_to_high = result(f"""
+        select count(*) from scale_ratings
+        where (first_rating between 4 and 6) and final_rating >= 7
+    """)
+
+    low_to_mid = result(f"""
+        select count(*) from scale_ratings
+        where first_rating <= 3 and (final_rating between 4 and 6)
+    """)
+
+    bucket_moved = low_to_high + mid_to_high + low_to_mid
+
+    starting_tens = result(
+        f"""select count(*) from scale_ratings where first_rating = 10"""
+    )
+    denom = completed_conversations - starting_tens
+    movement_rate = round((bucket_moved / denom) * 100, 1) if denom else 0
+
+    emotional_connections = result(
+        f"""select count(*) from convos where lower("{emo_connect}") = 'yes' """
+    )
     return (
+        bucket_moved,
         completed_conversations,
         doors_knocked,
         emotional_connections,
         end_against,
         end_supportive,
         end_undecided,
-        moved_into_higher_bucket,
         moved_up_at_all,
         movement_rate,
         num_canvassers,
@@ -432,6 +404,7 @@ def _(
 
 @app.cell
 def _(
+    bucket_moved,
     completed_conversations,
     doors_knocked,
     emotional_connections,
@@ -439,23 +412,23 @@ def _(
     end_supportive,
     end_undecided,
     mo,
-    moved_into_higher_bucket,
     moved_up_at_all,
     movement_rate,
     num_canvassers,
 ):
+    # Results message
     results = mo.md(f"""
         # RESULTS 🎉🎉🎉
 
         - ##💃🏽 Canvassers: {num_canvassers}\n
-        - ##🚪 Doors knocked: {doors_knocked.value}\n
+        - ##🚪 Doors knocked: {doors_knocked}\n
         - ##✅ Completed conversations: {completed_conversations}\n
             - ##👎 Ended against (0-3): {end_against}\n
             - ##🤔 Ended undecided (4-6): {end_undecided}\n
             - ##👍 Ended supportive (7-10): {end_supportive}\n
             - ##⬆️ Moved up any amount: {moved_up_at_all}\n
-            - ##🪣 Moved into higher bucket: {moved_into_higher_bucket}\n
-            - ##📈 Bucket move rate: {movement_rate}%\n
+            - ##🪣 Moved into higher bucket: {bucket_moved}\n
+            - ##📈 Bucket move rate (of moveable): {movement_rate}%\n
         - ##🌈💙 Emotional connections: {emotional_connections}\n
 
         <div style="height: 24px;"></div>
@@ -479,10 +452,11 @@ def _(mo, results):
 
 @app.cell(hide_code=True)
 def _(convos, mo, results):
+    # Final output of all convo records
     results
 
-    editor = mo.ui.data_editor(convos).form(bordered=False)
-    convos
+    # editor = mo.ui.data_editor(convos).form(bordered=False)
+    mo.ui.table(convos, page_size=25)
     return
 
 
