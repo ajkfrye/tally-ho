@@ -139,8 +139,8 @@ def _(df, duckdb, initial_dropdowns, mo):
     answer = initial_dropdowns["answer"].value
 
     # grouping columns
-    group_cols = [van_id, name, date, canvasser]
-    group_cols = ", ".join(f'"{col}"' for col in group_cols)
+    group_cols_list = [van_id, name, date, canvasser]
+    group_cols_sql = ", ".join(f'"{col}"' for col in group_cols_list)
 
     # 1️⃣ get distinct questions dynamically
     questions = [
@@ -152,25 +152,25 @@ def _(df, duckdb, initial_dropdowns, mo):
         """).fetchall()
     ]
 
-    # 2️⃣ build conditional pivot columns
+    # 2️⃣ build safe conditional pivot columns
     pivot_cols = ", ".join(
-        f'first("{answer}") FILTER (WHERE "{question}" = \'{q}\') AS "{q}"'
+        f'''first("{answer}") FILTER (WHERE "{question}" = '{q.replace("'", "''")}') AS "{q.replace('"', '""')}"'''
         for q in questions
     )
 
     # 3️⃣ execute query and get Polars dataframe
     pivoted = duckdb.sql(f"""
-        SELECT {group_cols}, {pivot_cols}
+        SELECT {group_cols_sql}, {pivot_cols}
         FROM df
-        GROUP BY {group_cols}
-    """).to_view("pivoted")
+        GROUP BY {group_cols_sql}
+    """).pl()
 
     map_surveys_button = mo.ui.run_button(label="next")
     map_surveys_button
     return (
         canvasser,
         date,
-        group_cols,
+        group_cols_list,
         map_surveys_button,
         name,
         pivoted,
@@ -179,7 +179,7 @@ def _(df, duckdb, initial_dropdowns, mo):
 
 
 @app.cell
-def _(df, group_cols, map_surveys_button, mo, pivoted):
+def _(df, group_cols_list, map_surveys_button, mo, pivoted):
     # Map new columns from pivot
     mo.stop(
         not map_surveys_button.value,  # mo.md("**Submit the form to continue.**")
@@ -196,7 +196,7 @@ def _(df, group_cols, map_surveys_button, mo, pivoted):
     }
 
     # Get available columns from your dataframe
-    pivot_columns = [v for v in pivoted.columns if v not in group_cols]
+    pivot_columns = [v for v in pivoted.columns if v not in group_cols_list]
 
     # Create a dictionary to hold dropdown widgets dynamically
     pivot_dropdowns = {}
@@ -461,82 +461,83 @@ def _(
     mo.stop(not get_results_button.value)
 
     metrics_query = duckdb.sql(f"""
+        WITH
+
+        rating_buckets AS (
+            SELECT
+                first_rating,
+                final_rating,
+                CASE
+                    WHEN first_rating <= 3 THEN 'low'
+                    WHEN first_rating BETWEEN 4 AND 6 THEN 'mid'
+                    WHEN first_rating >= 7 THEN 'high'
+                END AS first_bucket,
+                CASE
+                    WHEN final_rating <= 3 THEN 'low'
+                    WHEN final_rating BETWEEN 4 AND 6 THEN 'mid'
+                    WHEN final_rating >= 7 THEN 'high'
+                END AS final_bucket
+            FROM scale_ratings
+        ),
+
+        scale_metrics AS (
+            SELECT
+                COUNT(*) FILTER (WHERE first_rating IS NOT NULL AND final_rating IS NOT NULL) AS completed_conversations,
+                COUNT(*) FILTER (WHERE final_bucket = 'low') AS end_against,
+                COUNT(*) FILTER (WHERE final_bucket = 'mid') AS end_undecided,
+                COUNT(*) FILTER (WHERE final_bucket = 'high') AS end_supportive,
+                COUNT(*) FILTER (WHERE final_rating > first_rating) AS moved_up_at_all,
+                COUNT(*) FILTER (WHERE first_bucket = 'low' AND final_bucket = 'high') AS low_to_high,
+                COUNT(*) FILTER (WHERE first_bucket = 'mid' AND final_bucket = 'high') AS mid_to_high,
+                COUNT(*) FILTER (WHERE first_bucket = 'low' AND final_bucket = 'mid') AS low_to_mid,
+                COUNT(*) FILTER (WHERE first_rating = 10) AS starting_tens
+            FROM rating_buckets
+        ),
+
+        convos_metrics AS (
+            SELECT
+                COUNT(DISTINCT "{canvasser}") AS num_canvassers,
+                COUNT(DISTINCT "{van_id}") AS total_conversations,
+                COUNT(*) FILTER (WHERE lower("{emo_connect}") = 'yes') AS emotional_connections
+            FROM convos
+        ),
+
+        base_metrics AS (
+            SELECT
+                cm.num_canvassers,
+                {num_knocks.value} AS doors_knocked,
+                cm.total_conversations,
+                sm.completed_conversations,
+                sm.end_against,
+                sm.end_undecided,
+                sm.end_supportive,
+                sm.moved_up_at_all,
+                sm.low_to_high,
+                sm.mid_to_high,
+                sm.low_to_mid,
+                sm.starting_tens,
+                cm.emotional_connections
+            FROM convos_metrics cm
+            CROSS JOIN scale_metrics sm
+        )
+
+        -- Compute derived metrics
         SELECT
-            (select count(distinct "{canvasser}") from convos)
-            AS num_canvassers,
-
-            (select {num_knocks.value})
-            AS doors_knocked,
-
-            (select count(distinct "{van_id}") from convos)
-            AS total_conversations,
-
-            (select count(*) from scale_ratings
-                where first_rating is not null
-                and final_rating is not null)
-            AS completed_conversations,
-
-            -- partial_conversations added below
-
-            (select count(*) from scale_ratings
-                where final_rating <= 3)
-            AS end_against,
-
-            (select count(*) from scale_ratings
-                where final_rating >= 4 and final_rating <= 6)
-            AS end_undecided,
-
-            (select count(*) from scale_ratings
-                where final_rating >= 7)
-            AS end_supportive,
-
-            (select count(*) from scale_ratings
-                where final_rating > first_rating)
-            AS moved_up_at_all,
-
-            (select count(*) from scale_ratings
-                where first_rating <= 3 and final_rating >= 7)
-            AS low_to_high,
-
-            (select count(*) from scale_ratings
-                where (first_rating between 4 and 6)
-                and final_rating >= 7)
-            AS mid_to_high,
-
-            (select count(*) from scale_ratings
-                where first_rating <= 3
-                and (final_rating between 4 and 6))
-            AS low_to_mid,
-
-            -- bucket_moved added below
-
-            (select count(*) from scale_ratings
-                where first_rating = 10)
-            AS starting_tens,
-
-            -- movement_rate added below
-
-            (select count(*) from convos
-                where lower("{emo_connect}") = 'yes')
-            AS emotional_connections
-
+            *,
+            total_conversations - completed_conversations AS partial_conversations,
+            low_to_high + mid_to_high + low_to_mid AS bucket_moved,
+            CASE
+                WHEN completed_conversations - starting_tens = 0 THEN 0
+                ELSE ROUND(
+                    (low_to_high + mid_to_high + low_to_mid) * 100.0
+                    / (completed_conversations - starting_tens),
+                    1
+                )
+            END AS movement_rate
+        FROM base_metrics
     """)
-    metrics = dict(zip(metrics_query.columns, metrics_query.fetchone()))
 
-    # partial_convos
-    metrics["partial_conversations"] = (
-        metrics["total_conversations"] - metrics["completed_conversations"]
-    )
-    # bucket_moved
-    metrics["bucket_moved"] = (
-        metrics["low_to_high"] + metrics["mid_to_high"] + metrics["low_to_mid"]
-    )
-    # movement_rate
-    denom = metrics["completed_conversations"] - metrics["starting_tens"]
-    metrics["movement_rate"] = (
-        round((metrics["bucket_moved"] / denom) * 100, 1) if denom else 0
-    )
-    print(metrics)
+    metrics = dict(zip(metrics_query.columns, metrics_query.fetchone()))
     return (metrics,)
 
 
