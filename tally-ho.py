@@ -296,13 +296,14 @@ def _(
 
     all_convos = duckdb.sql(f"select {readable_cols} from pivoted")
 
-    table_counts = duckdb.sql(f"""
+    process_counts = duckdb.sql(f"""
         SELECT
-            (SELECT COUNT(*) FROM df) AS df_count, -- 0
-            (SELECT COUNT(*) FROM pivoted) AS pivoted_count -- 1
-    """).fetchone()
-    num_survey_rows = table_counts[0]
-    num_convo_rows = table_counts[1]
+            (SELECT COUNT(*) FROM df) AS df_count,
+            (SELECT COUNT(*) FROM pivoted) AS pivoted_count
+    """)
+    process_metrics = dict(zip(process_counts.columns, process_counts.fetchone()))
+    num_survey_rows = process_metrics["df_count"]
+    num_convo_rows = process_metrics["pivoted_count"]
 
     knocks_validation = (
         "❌ No knocks entered above\n"
@@ -400,7 +401,7 @@ def _(all_convos, duckdb, dup_null_rows, final_rating, first_rating, mo):
     mo.md(f"""
     ## Selected rows to ignore for metric results:
     """)
-    return convos, ignore_rows
+    return convos, ignore_rows, scale_ratings
 
 
 @app.cell
@@ -447,129 +448,114 @@ def _(ignore_rows, mo):
 @app.cell
 def _(
     canvasser,
+    convos,
     duckdb,
     emo_connect,
     get_results_button,
     mo,
     num_knocks,
+    scale_ratings,
     van_id,
 ):
     # Metrics calculations
     mo.stop(not get_results_button.value)
 
+    metrics_query = duckdb.sql(f"""
+        SELECT
+            (select count(distinct "{canvasser}") from convos)
+            AS num_canvassers,
 
-    def result(sql_string):
-        return duckdb.sql(f"{sql_string}").fetchone()[0]
+            (select {num_knocks.value})
+            AS doors_knocked,
 
+            (select count(distinct "{van_id}") from convos)
+            AS total_conversations,
 
-    # alternative to many queries:
-    # table_counts = duckdb.sql(f"""
-    #     SELECT
-    #         (SELECT COUNT(*) FROM df) AS df_count, -- 0
-    #         (SELECT COUNT(*) FROM pivoted) AS pivoted_count -- 1
-    # """).fetchone()
+            (select count(*) from scale_ratings
+                where first_rating is not null
+                and final_rating is not null)
+            AS completed_conversations,
 
+            -- partial_conversations added below
 
-    num_canvassers = result(
-        f"""select count(distinct "{canvasser}") from convos"""
-    )
-    doors_knocked = num_knocks.value
-    total_conversations = result(
-        f"""select count(distinct "{van_id}") from convos"""
-    )
+            (select count(*) from scale_ratings
+                where final_rating <= 3)
+            AS end_against,
 
-    completed_conversations = result(f"""
-        select count(*) from scale_ratings
-        where
-            first_rating is not null
-            and final_rating is not null
+            (select count(*) from scale_ratings
+                where final_rating >= 4 and final_rating <= 6)
+            AS end_undecided,
+
+            (select count(*) from scale_ratings
+                where final_rating >= 7)
+            AS end_supportive,
+
+            (select count(*) from scale_ratings
+                where final_rating > first_rating)
+            AS moved_up_at_all,
+
+            (select count(*) from scale_ratings
+                where first_rating <= 3 and final_rating >= 7)
+            AS low_to_high,
+
+            (select count(*) from scale_ratings
+                where (first_rating between 4 and 6)
+                and final_rating >= 7)
+            AS mid_to_high,
+
+            (select count(*) from scale_ratings
+                where first_rating <= 3
+                and (final_rating between 4 and 6))
+            AS low_to_mid,
+
+            -- bucket_moved added below
+
+            (select count(*) from scale_ratings
+                where first_rating = 10)
+            AS starting_tens,
+
+            -- movement_rate added below
+
+            (select count(*) from convos
+                where lower("{emo_connect}") = 'yes')
+            AS emotional_connections
+
     """)
-    partial_conversations = total_conversations - completed_conversations
+    metrics = dict(zip(metrics_query.columns, metrics_query.fetchone()))
 
-    end_against = result(
-        f"""select count(*) from scale_ratings where final_rating <= 3"""
+    # partial_convos
+    metrics["partial_conversations"] = (
+        metrics["total_conversations"] - metrics["completed_conversations"]
     )
-    end_undecided = result(f"""
-        select count(*) from scale_ratings
-        where final_rating >= 4 and final_rating <= 6
-    """)
-    end_supportive = result(
-        f"""select count(*) from scale_ratings where final_rating >= 7"""
+    # bucket_moved
+    metrics["bucket_moved"] = (
+        metrics["low_to_high"] + metrics["mid_to_high"] + metrics["low_to_mid"]
     )
-
-    moved_up_at_all = result(f"""
-        select count(*) from scale_ratings
-        where final_rating > first_rating
-    """)
-
-    low_to_high = result(f"""
-        select count(*) from scale_ratings
-        where first_rating <= 3 and final_rating >= 7
-    """)
-
-    mid_to_high = result(f"""
-        select count(*) from scale_ratings
-        where (first_rating between 4 and 6) and final_rating >= 7
-    """)
-
-    low_to_mid = result(f"""
-        select count(*) from scale_ratings
-        where first_rating <= 3 and (final_rating between 4 and 6)
-    """)
-
-    bucket_moved = low_to_high + mid_to_high + low_to_mid
-
-    starting_tens = result(
-        f"""select count(*) from scale_ratings where first_rating = 10"""
+    # movement_rate
+    denom = metrics["completed_conversations"] - metrics["starting_tens"]
+    metrics["movement_rate"] = (
+        round((metrics["bucket_moved"] / denom) * 100, 1) if denom else 0
     )
-    denom = completed_conversations - starting_tens
-    movement_rate = round((bucket_moved / denom) * 100, 1) if denom else 0
-
-    emotional_connections = result(
-        f"""select count(*) from convos where lower("{emo_connect}") = 'yes' """
-    )
-    return (
-        bucket_moved,
-        completed_conversations,
-        doors_knocked,
-        emotional_connections,
-        end_against,
-        end_supportive,
-        end_undecided,
-        moved_up_at_all,
-        movement_rate,
-        num_canvassers,
-    )
+    print(metrics)
+    return (metrics,)
 
 
 @app.cell
-def _(
-    bucket_moved,
-    completed_conversations,
-    doors_knocked,
-    emotional_connections,
-    end_against,
-    end_supportive,
-    end_undecided,
-    mo,
-    moved_up_at_all,
-    movement_rate,
-    num_canvassers,
-):
+def _(metrics, mo):
     # Results message
     results = mo.md(f"""
         # RESULTS 🎉🎉🎉
 
-        - ##💃🏽 Canvassers: {num_canvassers}\n
-        - ##🚪 Doors knocked: {doors_knocked}\n
-        - ##✅ Completed conversations: {completed_conversations}\n
-            - ##👎 Ended against (0-3): {end_against}\n
-            - ##🤔 Ended undecided (4-6): {end_undecided}\n
-            - ##👍 Ended supportive (7-10): {end_supportive}\n
-            - ##⬆️ Moved up any amount: {moved_up_at_all}\n
-            - ##🪣 Moved into higher bucket: {bucket_moved}\n
-            - ##📈 Bucket move rate (of moveable): {movement_rate}%\n
-        - ##🌈💙 Emotional connections: {emotional_connections}\n
+        - ##💃🏽 Canvassers: {metrics["num_canvassers"]}\n
+        - ##🚪 Doors knocked: {metrics["doors_knocked"]}\n
+        - ##✅ Completed conversations: {metrics["completed_conversations"]}\n
+            - ##👎 Ended against (0-3): {metrics["end_against"]}\n
+            - ##🤔 Ended undecided (4-6): {metrics["end_undecided"]}\n
+            - ##👍 Ended supportive (7-10): {metrics["end_supportive"]}\n
+            - ##⬆️ Moved up any amount: {metrics["moved_up_at_all"]}\n
+            - ##🪣 Moved into higher bucket: {metrics["bucket_moved"]}\n
+            - ##📈 Bucket move rate (of moveable): {metrics["movement_rate"]}%\n
+        - ##🌈💙 Emotional connections: {metrics["emotional_connections"]}\n
 
         <div style="height: 24px;"></div>
         <div style="height: 24px;"></div>
