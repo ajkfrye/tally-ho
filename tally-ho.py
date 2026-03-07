@@ -93,7 +93,7 @@ def _(df, duckdb):
 
 @app.cell
 def _(df, mo, pivoted):
-    # Mapping columns
+    # Map new columns from pivot
     df
 
     # Get available columns from your dataframe
