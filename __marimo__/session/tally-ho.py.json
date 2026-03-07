@@ -6,7 +6,7 @@
   },
   "cells": [
     {
-      "id": "Kclp",
+      "id": "emfo",
       "code_hash": "f9411c994510add5c2680008f7e36ac6",
       "outputs": [
         {
@@ -20,12 +20,12 @@
     },
     {
       "id": "Hbol",
-      "code_hash": "1c303debf36ac603e3016b9f178a293e",
+      "code_hash": "e896147de901c0bbfe12069929b43823",
       "outputs": [
         {
           "type": "data",
           "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"step-1-optional-enter-number-of-doors-knocked\">Step 1 (optional): Enter Number of Doors Knocked</h1>\n<h3 id=\"find-this-number-in-the-mini-van-report\"><em>find this number in the mini-van report</em></h3>\n<span class=\"paragraph\"><marimo-ui-element object-id='Hbol-1' random-id='79c0042c-f0d7-d71e-c37e-eb85d7dbd8f1'><marimo-number data-initial-value='null' data-label='&quot;&lt;span class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&gt;&lt;h3 id=&#92;&quot;doors-knocked&#92;&quot;&gt;Doors knocked:&lt;/h3&gt;&lt;/span&gt;&quot;' data-debounce='false' data-full-width='false' data-disabled='false'></marimo-number></marimo-ui-element></span>\n<div style=\"height: 24px;\"></div>\n<div style=\"height: 24px;\"></div>\n\n<h1 id=\"step-2-upload-file\">Step 2: Upload File</h1>\n<span class=\"paragraph\"><marimo-ui-element object-id='Hbol-0' random-id='2c7b53af-cb72-ed40-0887-961af0044523'><marimo-file data-initial-value='[]' data-label='&quot;&lt;span class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&gt;&lt;h2 id=&#92;&quot;drag-and-drop-file-here-or-click-to-open-file-browser&#92;&quot;&gt;Drag and drop file here, or click to open file browser&lt;/h2&gt;&lt;/span&gt;&quot;' data-filetypes='[&quot;.csv&quot;]' data-multiple='false' data-kind='&quot;area&quot;' data-max_size='100000000'></marimo-file></marimo-ui-element></span></span>"
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"step-0-select-mode\">Step 0: Select Mode</h1>\n<h3 id=\"based-on-whether-your-csv-in-an-export-or-a-report\"><em>based on whether your csv in an export or a report</em></h3>\n<span class=\"paragraph\"><marimo-ui-element object-id='Hbol-0' random-id='3f8a0ecf-f9b4-d55a-10a3-a711515b829a'><marimo-tabs data-initial-value='&quot;&quot;' data-label='null' data-tabs='[&quot;&lt;span class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&gt;&lt;span class=&#92;&quot;paragraph&#92;&quot;&gt;export&lt;/span&gt;&lt;/span&gt;&quot;,&quot;&lt;span class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&gt;&lt;span class=&#92;&quot;paragraph&#92;&quot;&gt;report&lt;/span&gt;&lt;/span&gt;&quot;]'><div data-kind='tab'><span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\">export mode</span></span></div><div data-kind='tab'><span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\">report mode</span></span></div></marimo-tabs></marimo-ui-element></span>\n<div style=\"height: 24px;\"></div>\n<div style=\"height: 24px;\"></div>\n\n<h1 id=\"step-1-optional-enter-number-of-doors-knocked\">Step 1 (optional): Enter Number of Doors Knocked</h1>\n<h3 id=\"find-this-number-in-the-mini-van-report\"><em>find this number in the mini-van report</em></h3>\n<span class=\"paragraph\"><marimo-ui-element object-id='Hbol-2' random-id='d836c930-c3a9-904a-29a5-0047ce266f9a'><marimo-number data-initial-value='null' data-label='&quot;&lt;span class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&gt;&lt;h3 id=&#92;&quot;doors-knocked&#92;&quot;&gt;Doors knocked:&lt;/h3&gt;&lt;/span&gt;&quot;' data-debounce='false' data-full-width='false' data-disabled='false'></marimo-number></marimo-ui-element></span>\n<div style=\"height: 24px;\"></div>\n<div style=\"height: 24px;\"></div>\n\n<h1 id=\"step-2-upload-file\">Step 2: Upload File</h1>\n<span class=\"paragraph\"><marimo-ui-element object-id='Hbol-1' random-id='4427428f-8bff-a743-fb51-41aaee6cc2c9'><marimo-file data-initial-value='[]' data-label='&quot;&lt;span class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&gt;&lt;h2 id=&#92;&quot;drag-and-drop-file-here-or-click-to-open-file-browser&#92;&quot;&gt;Drag and drop file here, or click to open file browser&lt;/h2&gt;&lt;/span&gt;&quot;' data-filetypes='[&quot;.csv&quot;]' data-multiple='false' data-kind='&quot;area&quot;' data-max_size='100000000'></marimo-file></marimo-ui-element></span></span>"
           }
         }
       ],
@@ -33,7 +33,72 @@
     },
     {
       "id": "MJUe",
-      "code_hash": "0484959461fdb7f97e461955356f4b55",
+      "code_hash": "bcce86dc0a9619fa2bc889a6d2c95e9e",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"file-read-successfully\">\u2705 file read successfully</h2></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "vblA",
+      "code_hash": "10af58c8efb805949909596a6b6b05a3",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"step-3-map-initial-columns-if-not-populated\">Step 3: Map Initial Columns (if not populated)</h1>\n<h3 id=\"please-map-the-columns-from-your-file\">Please map the columns from your file:</h3>\n<ul>\n<li><strong>Voter ID:</strong> <marimo-ui-element object-id='vblA-0' random-id='2c8807f0-59b0-214d-9a00-7ec246cb340f'><marimo-dropdown data-initial-value='[&quot;Voter File VANID&quot;]' data-label='null' data-options='[&quot;Voter File VANID&quot;,&quot;FirstName&quot;,&quot;MiddleName&quot;,&quot;LastName&quot;,&quot;SurveyQuestionId&quot;,&quot;SurveyResponseId&quot;,&quot;Cycle&quot;,&quot;SurveyQuestionType&quot;,&quot;SurveyQuestionLongName&quot;,&quot;SurveyResponseName&quot;,&quot;DateCreated&quot;,&quot;DateCanvassed&quot;,&quot;ContactType&quot;,&quot;CreatedBy&quot;,&quot;CanvassedBy&quot;,&quot;InputType&quot;,&quot;CommitteeName&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n<li><strong>Person's Name:</strong> <marimo-ui-element object-id='vblA-1' random-id='c51970a9-aa8e-11bb-5c69-d6a7c990709f'><marimo-dropdown data-initial-value='[&quot;FirstName&quot;]' data-label='null' data-options='[&quot;Voter File VANID&quot;,&quot;FirstName&quot;,&quot;MiddleName&quot;,&quot;LastName&quot;,&quot;SurveyQuestionId&quot;,&quot;SurveyResponseId&quot;,&quot;Cycle&quot;,&quot;SurveyQuestionType&quot;,&quot;SurveyQuestionLongName&quot;,&quot;SurveyResponseName&quot;,&quot;DateCreated&quot;,&quot;DateCanvassed&quot;,&quot;ContactType&quot;,&quot;CreatedBy&quot;,&quot;CanvassedBy&quot;,&quot;InputType&quot;,&quot;CommitteeName&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n<li><strong>Date Applied/Created:</strong> <marimo-ui-element object-id='vblA-2' random-id='92d39ef4-4c07-e2ab-941f-c0fcaf28be45'><marimo-dropdown data-initial-value='[&quot;DateCreated&quot;]' data-label='null' data-options='[&quot;Voter File VANID&quot;,&quot;FirstName&quot;,&quot;MiddleName&quot;,&quot;LastName&quot;,&quot;SurveyQuestionId&quot;,&quot;SurveyResponseId&quot;,&quot;Cycle&quot;,&quot;SurveyQuestionType&quot;,&quot;SurveyQuestionLongName&quot;,&quot;SurveyResponseName&quot;,&quot;DateCreated&quot;,&quot;DateCanvassed&quot;,&quot;ContactType&quot;,&quot;CreatedBy&quot;,&quot;CanvassedBy&quot;,&quot;InputType&quot;,&quot;CommitteeName&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n<li><strong>Canvasser:</strong> <marimo-ui-element object-id='vblA-3' random-id='c95b59da-88af-29e9-841c-8e540088c744'><marimo-dropdown data-initial-value='[&quot;CanvassedBy&quot;]' data-label='null' data-options='[&quot;Voter File VANID&quot;,&quot;FirstName&quot;,&quot;MiddleName&quot;,&quot;LastName&quot;,&quot;SurveyQuestionId&quot;,&quot;SurveyResponseId&quot;,&quot;Cycle&quot;,&quot;SurveyQuestionType&quot;,&quot;SurveyQuestionLongName&quot;,&quot;SurveyResponseName&quot;,&quot;DateCreated&quot;,&quot;DateCanvassed&quot;,&quot;ContactType&quot;,&quot;CreatedBy&quot;,&quot;CanvassedBy&quot;,&quot;InputType&quot;,&quot;CommitteeName&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n<li><strong>Question:</strong> <marimo-ui-element object-id='vblA-4' random-id='88d3e313-0c07-3f3a-7ecf-f459ac3ddab6'><marimo-dropdown data-initial-value='[&quot;SurveyQuestionLongName&quot;]' data-label='null' data-options='[&quot;Voter File VANID&quot;,&quot;FirstName&quot;,&quot;MiddleName&quot;,&quot;LastName&quot;,&quot;SurveyQuestionId&quot;,&quot;SurveyResponseId&quot;,&quot;Cycle&quot;,&quot;SurveyQuestionType&quot;,&quot;SurveyQuestionLongName&quot;,&quot;SurveyResponseName&quot;,&quot;DateCreated&quot;,&quot;DateCanvassed&quot;,&quot;ContactType&quot;,&quot;CreatedBy&quot;,&quot;CanvassedBy&quot;,&quot;InputType&quot;,&quot;CommitteeName&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n<li><strong>Answer:</strong> <marimo-ui-element object-id='vblA-5' random-id='5d82b9e8-32ed-f274-f607-250ea779f507'><marimo-dropdown data-initial-value='[&quot;SurveyResponseName&quot;]' data-label='null' data-options='[&quot;Voter File VANID&quot;,&quot;FirstName&quot;,&quot;MiddleName&quot;,&quot;LastName&quot;,&quot;SurveyQuestionId&quot;,&quot;SurveyResponseId&quot;,&quot;Cycle&quot;,&quot;SurveyQuestionType&quot;,&quot;SurveyQuestionLongName&quot;,&quot;SurveyResponseName&quot;,&quot;DateCreated&quot;,&quot;DateCanvassed&quot;,&quot;ContactType&quot;,&quot;CreatedBy&quot;,&quot;CanvassedBy&quot;,&quot;InputType&quot;,&quot;CommitteeName&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n</ul>\n<div style=\"height: 24px;\"></div></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "bkHC",
+      "code_hash": "dd393aa5d664aa6f8a65d11bb4c5aabd",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<marimo-ui-element object-id='bkHC-0' random-id='7d50f6b4-eb61-78ba-1c09-3593957ec116'><marimo-button data-initial-value='0' data-label='&quot;&lt;span class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&gt;&lt;span class=&#92;&quot;paragraph&#92;&quot;&gt;next&lt;/span&gt;&lt;/span&gt;&quot;' data-kind='&quot;neutral&quot;' data-disabled='false' data-full-width='false'></marimo-button></marimo-ui-element>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "lEQa",
+      "code_hash": "330cc3698558c12cb7a4799e5d726ce6",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><div style=\"height: 24px;\"></div>\n<div style=\"height: 24px;\"></div>\n\n<h1 id=\"step-4-map-survey-columns-if-not-populated\">Step 4: Map Survey Columns (if not populated)</h1>\n<h3 id=\"please-map-your-survey-question-columns\">Please map your survey question columns:</h3>\n<ul>\n<li><strong>First Rating:</strong> <marimo-ui-element object-id='lEQa-0' random-id='3a9559a8-0f57-9407-3c59-6106bb46d6c5'><marimo-dropdown data-initial-value='[&quot;DC Iter: 1st Rating&quot;]' data-label='null' data-options='[&quot;DC Iter: 1st Rating&quot;,&quot;DC Iter: Canv Story&quot;,&quot;DC Iter: Duration&quot;,&quot;DC Iter: Emo Connect&quot;,&quot;DC Iter: Final Rate&quot;,&quot;DC Iter: Knows Trans&quot;,&quot;DC Iter: Misgender&quot;,&quot;DC Iter: Persuadable&quot;,&quot;DC Iter: Voter Story&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n<li><strong>Final Rating:</strong> <marimo-ui-element object-id='lEQa-1' random-id='f38c7f0b-c856-deb6-2f8a-f959eeb10485'><marimo-dropdown data-initial-value='[&quot;DC Iter: Final Rate&quot;]' data-label='null' data-options='[&quot;DC Iter: 1st Rating&quot;,&quot;DC Iter: Canv Story&quot;,&quot;DC Iter: Duration&quot;,&quot;DC Iter: Emo Connect&quot;,&quot;DC Iter: Final Rate&quot;,&quot;DC Iter: Knows Trans&quot;,&quot;DC Iter: Misgender&quot;,&quot;DC Iter: Persuadable&quot;,&quot;DC Iter: Voter Story&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n<li><strong>Emotional Connection:</strong> <marimo-ui-element object-id='lEQa-2' random-id='99ae2ce0-39eb-6d24-5a23-b6b657f9406f'><marimo-dropdown data-initial-value='[&quot;DC Iter: Emo Connect&quot;]' data-label='null' data-options='[&quot;DC Iter: 1st Rating&quot;,&quot;DC Iter: Canv Story&quot;,&quot;DC Iter: Duration&quot;,&quot;DC Iter: Emo Connect&quot;,&quot;DC Iter: Final Rate&quot;,&quot;DC Iter: Knows Trans&quot;,&quot;DC Iter: Misgender&quot;,&quot;DC Iter: Persuadable&quot;,&quot;DC Iter: Voter Story&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n<li><strong>Duration:</strong> <marimo-ui-element object-id='lEQa-3' random-id='c02899fc-f410-fdec-57aa-065db3176216'><marimo-dropdown data-initial-value='[&quot;DC Iter: Duration&quot;]' data-label='null' data-options='[&quot;DC Iter: 1st Rating&quot;,&quot;DC Iter: Canv Story&quot;,&quot;DC Iter: Duration&quot;,&quot;DC Iter: Emo Connect&quot;,&quot;DC Iter: Final Rate&quot;,&quot;DC Iter: Knows Trans&quot;,&quot;DC Iter: Misgender&quot;,&quot;DC Iter: Persuadable&quot;,&quot;DC Iter: Voter Story&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element></li>\n</ul>\n<div style=\"height: 24px;\"></div></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "PKri",
+      "code_hash": "e0b4a48ebacce4e67857344a8b1f47f1",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\"><marimo-ui-element object-id='PKri-0' random-id='34a83008-ee35-b926-b946-088f075be7c6'><marimo-button data-initial-value='0' data-label='&quot;&lt;span class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&gt;&lt;span class=&#92;&quot;paragraph&#92;&quot;&gt;process file&lt;/span&gt;&lt;/span&gt;&quot;' data-kind='&quot;neutral&quot;' data-disabled='false' data-full-width='false'></marimo-button></marimo-ui-element></span>\n<div style=\"height: 24px;\"></div></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Xref",
+      "code_hash": "9a470b7daed4623063d55b517a1b6a2c",
       "outputs": [
         {
           "type": "data",
@@ -45,78 +110,13 @@
       "console": []
     },
     {
-      "id": "vblA",
-      "code_hash": "f8fbf185405d6804e6748a52bcc9b6f9",
-      "outputs": [
-        {
-          "type": "error",
-          "ename": "sql-error",
-          "evalue": "Binder Error: Referenced column \"SurveyQuestionLongName\" not found in FROM clause!\nCandidate bindings: \"Survey Question Name\", \"Survey Response\"",
-          "traceback": []
-        }
-      ],
-      "console": []
-    },
-    {
-      "id": "bkHC",
-      "code_hash": "bf1cf4eaca0ae5e20a51701f9b087dd2",
-      "outputs": [
-        {
-          "type": "error",
-          "ename": "exception",
-          "evalue": "An ancestor raised an exception (MarimoSQLError): ",
-          "traceback": []
-        }
-      ],
-      "console": []
-    },
-    {
-      "id": "lEQa",
-      "code_hash": "ee24afc7db4ea819615c0bb94e6bc101",
-      "outputs": [
-        {
-          "type": "error",
-          "ename": "exception",
-          "evalue": "An ancestor raised an exception (MarimoSQLError): ",
-          "traceback": []
-        }
-      ],
-      "console": []
-    },
-    {
-      "id": "PKri",
-      "code_hash": "daf6cacb260c87ef49debe51c1a23f81",
-      "outputs": [
-        {
-          "type": "error",
-          "ename": "exception",
-          "evalue": "An ancestor raised an exception (MarimoSQLError): ",
-          "traceback": []
-        }
-      ],
-      "console": []
-    },
-    {
-      "id": "Xref",
+      "id": "SFPL",
       "code_hash": "3fbef48a0c5ecc009f97330efe62f772",
       "outputs": [
         {
           "type": "error",
-          "ename": "exception",
-          "evalue": "An ancestor raised an exception (MarimoSQLError): ",
-          "traceback": []
-        }
-      ],
-      "console": []
-    },
-    {
-      "id": "SFPL",
-      "code_hash": "0851dcd04b7042b8f15dad032ee87b8f",
-      "outputs": [
-        {
-          "type": "error",
-          "ename": "exception",
-          "evalue": "An ancestor raised an exception (MarimoSQLError): ",
+          "ename": "ancestor-stopped",
+          "evalue": "This cell wasn't run because an ancestor was stopped with `mo.stop`: ",
           "traceback": []
         }
       ],
@@ -124,12 +124,12 @@
     },
     {
       "id": "BYtC",
-      "code_hash": "0179f242337c6c91ed973dfd311cba67",
+      "code_hash": "5139e392a339d025febbd51d0155f5d5",
       "outputs": [
         {
           "type": "error",
-          "ename": "exception",
-          "evalue": "An ancestor raised an exception (MarimoSQLError): ",
+          "ename": "ancestor-stopped",
+          "evalue": "This cell wasn't run because an ancestor was stopped with `mo.stop`: ",
           "traceback": []
         }
       ],
@@ -137,19 +137,32 @@
     },
     {
       "id": "RGSE",
-      "code_hash": "866e8b4af94b56baea4a7a91c821876a",
+      "code_hash": "0179f242337c6c91ed973dfd311cba67",
       "outputs": [
         {
           "type": "error",
-          "ename": "exception",
-          "evalue": "An ancestor raised an exception (MarimoSQLError): ",
+          "ename": "ancestor-stopped",
+          "evalue": "This cell wasn't run because an ancestor was stopped with `mo.stop`: ",
           "traceback": []
         }
       ],
       "console": []
     },
     {
-      "id": "emfo",
+      "id": "Kclp",
+      "code_hash": "866e8b4af94b56baea4a7a91c821876a",
+      "outputs": [
+        {
+          "type": "error",
+          "ename": "ancestor-stopped",
+          "evalue": "This cell wasn't run because an ancestor was stopped with `mo.stop`: ",
+          "traceback": []
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Hstk",
       "code_hash": "5c0f6e2535b242f1b8292f733aa54b51",
       "outputs": [
         {
@@ -162,26 +175,13 @@
       "console": []
     },
     {
-      "id": "Hstk",
+      "id": "nWHF",
       "code_hash": "efc50c3f8046270b3177efcbfd9e867f",
       "outputs": [
         {
           "type": "error",
-          "ename": "exception",
-          "evalue": "An ancestor raised an exception (MarimoSQLError): ",
-          "traceback": []
-        }
-      ],
-      "console": []
-    },
-    {
-      "id": "nWHF",
-      "code_hash": "15bd6b8b907ac38d4b8768aa047e4236",
-      "outputs": [
-        {
-          "type": "error",
-          "ename": "exception",
-          "evalue": "An ancestor raised an exception (MarimoSQLError): ",
+          "ename": "ancestor-stopped",
+          "evalue": "This cell wasn't run because an ancestor was stopped with `mo.stop`: ",
           "traceback": []
         }
       ],
@@ -189,12 +189,12 @@
     },
     {
       "id": "iLit",
-      "code_hash": "459670aeb57af913dba8bf3b4e7ef413",
+      "code_hash": "8eebed7079a872b6052a97aa8c8cc7c5",
       "outputs": [
         {
           "type": "error",
-          "ename": "exception",
-          "evalue": "An ancestor raised an exception (MarimoSQLError): ",
+          "ename": "ancestor-stopped",
+          "evalue": "This cell wasn't run because an ancestor was stopped with `mo.stop`: ",
           "traceback": []
         }
       ],
@@ -202,12 +202,12 @@
     },
     {
       "id": "ZHCJ",
-      "code_hash": "9ad1b86e1e609ad9f2551fea0da9d3a8",
+      "code_hash": "459670aeb57af913dba8bf3b4e7ef413",
       "outputs": [
         {
           "type": "error",
-          "ename": "exception",
-          "evalue": "An ancestor raised an exception (MarimoSQLError): ",
+          "ename": "ancestor-stopped",
+          "evalue": "This cell wasn't run because an ancestor was stopped with `mo.stop`: ",
           "traceback": []
         }
       ],
@@ -215,12 +215,25 @@
     },
     {
       "id": "ROlb",
+      "code_hash": "9ad1b86e1e609ad9f2551fea0da9d3a8",
+      "outputs": [
+        {
+          "type": "error",
+          "ename": "ancestor-stopped",
+          "evalue": "This cell wasn't run because an ancestor was stopped with `mo.stop`: ",
+          "traceback": []
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "qnkX",
       "code_hash": "d352c02f7bbe80f2e3fa2f566a79f1da",
       "outputs": [
         {
           "type": "error",
-          "ename": "exception",
-          "evalue": "An ancestor raised an exception (MarimoSQLError): ",
+          "ename": "ancestor-stopped",
+          "evalue": "This cell wasn't run because an ancestor was stopped with `mo.stop`: ",
           "traceback": []
         }
       ],
