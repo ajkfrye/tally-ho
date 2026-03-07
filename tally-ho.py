@@ -159,33 +159,25 @@ def _(df, duckdb, initial_dropdowns, mo):
     )
 
     # 3️⃣ execute query and get Polars dataframe
-    pivoted = duckdb.sql(f"""
-        SELECT {group_cols_sql}, {pivot_cols}
-        FROM df
-        GROUP BY {group_cols_sql}
-    """).pl()
+
+    duckdb.sql(f"""
+        CREATE OR REPLACE TEMP TABLE pivoted AS
+            SELECT {group_cols_sql}, {pivot_cols}
+            FROM df
+            GROUP BY {group_cols_sql}
+    """)
 
     map_surveys_button = mo.ui.run_button(label="next")
     map_surveys_button
-    return (
-        canvasser,
-        date,
-        group_cols_list,
-        map_surveys_button,
-        name,
-        pivoted,
-        van_id,
-    )
+    return canvasser, date, group_cols_list, map_surveys_button, name, van_id
 
 
 @app.cell
-def _(df, group_cols_list, map_surveys_button, mo, pivoted):
+def _(duckdb, group_cols_list, map_surveys_button, mo):
     # Map new columns from pivot
     mo.stop(
         not map_surveys_button.value,  # mo.md("**Submit the form to continue.**")
     )
-
-    df
 
     # Define logical names and default column mappings
     pivot_col_defaults = {
@@ -196,7 +188,9 @@ def _(df, group_cols_list, map_surveys_button, mo, pivoted):
     }
 
     # Get available columns from your dataframe
-    pivot_columns = [v for v in pivoted.columns if v not in group_cols_list]
+    pivot_columns = [
+        v for v in duckdb.table("pivoted").columns if v not in group_cols_list
+    ]
 
     # Create a dictionary to hold dropdown widgets dynamically
     pivot_dropdowns = {}
@@ -294,8 +288,6 @@ def _(
     ]
     readable_cols = ", ".join(f'"{c}"' for c in readable_cols)
 
-    all_convos = duckdb.sql(f"select {readable_cols} from pivoted")
-
     process_counts = duckdb.sql(f"""
         SELECT
             (SELECT COUNT(*) FROM df) AS df_count,
@@ -322,7 +314,7 @@ def _(
     """)
 
     upload_confirmation
-    return all_convos, upload_confirmation
+    return (upload_confirmation,)
 
 
 @app.cell
@@ -337,18 +329,18 @@ def _(mo, upload_confirmation):
 
 @app.cell
 def _(
-    all_convos,
     duckdb,
     final_rating,
     first_rating,
     mo,
+    pivoted,
     upload_confirmation,
     van_id,
 ):
     # Duplicate entry check
     upload_confirmation
 
-    duplicate_nulls = duckdb.sql(f"""
+    dup_null_rows = duckdb.sql(f"""
         SELECT 
             CASE
                 WHEN dup_van."{van_id}" IS NOT NULL 
@@ -358,10 +350,10 @@ def _(
                 WHEN ac."{first_rating}" IS NULL OR ac."{final_rating}" IS NULL THEN 'null scale'
             END AS error,
             ac.*
-        FROM all_convos ac
+        FROM pivoted ac
         LEFT JOIN (
             SELECT "{van_id}"
-            FROM all_convos
+            FROM pivoted
             GROUP BY "{van_id}"
             HAVING COUNT(*) > 1
         ) dup_van
@@ -370,38 +362,39 @@ def _(
            OR ac."{first_rating}" IS NULL
            OR ac."{final_rating}" IS NULL
         ORDER BY ac."{van_id}", error;
-    """).pl()
+    """)
 
-    dup_null_rows = mo.ui.table(duplicate_nulls, selection="multi", page_size=100)
+    dup_null_rows = mo.ui.table(
+        dup_null_rows.fetch_arrow_table(), selection="multi", page_size=100
+    )
     dup_null_rows
     return (dup_null_rows,)
 
 
 @app.cell
-def _(all_convos, duckdb, dup_null_rows, final_rating, first_rating, mo):
-    # Fill final tables for metric calculations
+def _(duckdb, dup_null_rows, final_rating, first_rating, mo, pivoted):
+    # create convos and scale_ratings views
     ignore_rows = dup_null_rows.value
 
-    # remove where/and lines in convos query later when final_rating col is just numbers
-    convos = duckdb.sql(f"""
-        SELECT * FROM all_convos
-        EXCEPT SELECT * EXCLUDE("error") FROM ignore_rows
-    """)
+    duckdb.sql(f"""
+        CREATE OR REPLACE VIEW convos AS
+            SELECT * FROM pivoted
+            EXCEPT SELECT * EXCLUDE("error") FROM ignore_rows;
 
-    scale_ratings = duckdb.sql(f"""
-        SELECT
-            TRY_CAST("{first_rating}" AS INTEGER) AS first_rating,
-            TRY_CAST("{final_rating}" AS INTEGER) AS final_rating
-        FROM convos
-        WHERE
-            TRY_CAST("{first_rating}" AS INTEGER) IS NOT NULL
-            AND TRY_CAST("{final_rating}" AS INTEGER) IS NOT NULL
+        CREATE OR REPLACE VIEW scale_ratings AS
+            SELECT
+                TRY_CAST("{first_rating}" AS INTEGER) AS first_rating,
+                TRY_CAST("{final_rating}" AS INTEGER) AS final_rating
+            FROM convos
+            WHERE
+                TRY_CAST("{first_rating}" AS INTEGER) IS NOT NULL
+                AND TRY_CAST("{final_rating}" AS INTEGER) IS NOT NULL;
     """)
 
     mo.md(f"""
     ## Selected rows to ignore for metric results:
     """)
-    return convos, ignore_rows, scale_ratings
+    return (ignore_rows,)
 
 
 @app.cell
@@ -578,12 +571,12 @@ def _(mo, results):
 
 
 @app.cell
-def _(convos, mo, results):
+def _(duckdb, mo, results):
     # Final output of all convo records
     results
 
     # editor = mo.ui.data_editor(convos).form(bordered=False)
-    mo.ui.table(convos, page_size=25)
+    mo.ui.table(duckdb.table("convos"), page_size=25)
     return
 
 
