@@ -130,7 +130,7 @@ def _(df, mo, mode):
 
 
 @app.cell
-def _(df, duckdb, initial_dropdowns, mo):
+def _(initial_dropdowns, mo):
     van_id = initial_dropdowns["van_id"].value
     name = initial_dropdowns["person_name"].value
     date = initial_dropdowns["date"].value
@@ -138,12 +138,20 @@ def _(df, duckdb, initial_dropdowns, mo):
     question = initial_dropdowns["question"].value
     answer = initial_dropdowns["answer"].value
 
-    # grouping columns
-    group_cols_list = [van_id, name, date, canvasser]
-    group_cols_sql = ", ".join(f'"{col}"' for col in group_cols_list)
+    map_surveys_button = mo.ui.run_button(label="next")
+    map_surveys_button
+    return answer, canvasser, date, map_surveys_button, name, question, van_id
 
-    # 1️⃣ get distinct questions dynamically
-    questions = [
+
+@app.cell
+def _(df, duckdb, map_surveys_button, mo, question):
+    # Map new columns from pivot
+    mo.stop(
+        not map_surveys_button.value,  # mo.md("**Submit the form to continue.**")
+    )
+
+    # get distinct questions dynamically
+    questions_from_file_list = [
         row[0]
         for row in duckdb.sql(f"""
             SELECT DISTINCT "{question}"
@@ -151,33 +159,6 @@ def _(df, duckdb, initial_dropdowns, mo):
             ORDER BY 1
         """).fetchall()
     ]
-
-    # 2️⃣ build safe conditional pivot columns
-    pivot_cols = ", ".join(
-        f'''first("{answer}") FILTER (WHERE "{question}" = '{q.replace("'", "''")}') AS "{q.replace('"', '""')}"'''
-        for q in questions
-    )
-
-    # 3️⃣ execute query and get Polars dataframe
-
-    duckdb.sql(f"""
-        CREATE OR REPLACE TEMP TABLE pivoted AS
-            SELECT {group_cols_sql}, {pivot_cols}
-            FROM df
-            GROUP BY {group_cols_sql}
-    """)
-
-    map_surveys_button = mo.ui.run_button(label="next")
-    map_surveys_button
-    return canvasser, date, group_cols_list, map_surveys_button, name, van_id
-
-
-@app.cell
-def _(duckdb, group_cols_list, map_surveys_button, mo):
-    # Map new columns from pivot
-    mo.stop(
-        not map_surveys_button.value,  # mo.md("**Submit the form to continue.**")
-    )
 
     # Define logical names and default column mappings
     pivot_col_defaults = {
@@ -187,18 +168,15 @@ def _(duckdb, group_cols_list, map_surveys_button, mo):
         "duration": "DC Iter: Duration",
     }
 
-    # Get available columns from your dataframe
-    pivot_columns = [
-        v for v in duckdb.table("pivoted").columns if v not in group_cols_list
-    ]
-
     # Create a dictionary to hold dropdown widgets dynamically
     pivot_dropdowns = {}
 
     for logical_name, default_name in pivot_col_defaults.items():
         pivot_dropdowns[logical_name] = mo.ui.dropdown(
-            pivot_columns,
-            value=default_name if default_name in pivot_columns else None,
+            questions_from_file_list,
+            value=default_name
+            if default_name in questions_from_file_list
+            else None,
             label="",
         )
 
@@ -213,18 +191,30 @@ def _(duckdb, group_cols_list, map_surveys_button, mo):
     - **First Rating:** {pivot_dropdowns["first_rating"]}
     - **Final Rating:** {pivot_dropdowns["final_rating"]}
     - **Emotional Connection:** {pivot_dropdowns["emo_connect"]}
-    - **Duration:** {pivot_dropdowns["duration"]}
 
     <div style="height: 24px;"></div>
 
     """)
 
     map_pivot_cols_md
-    return map_pivot_cols_md, pivot_dropdowns
+    return map_pivot_cols_md, pivot_dropdowns, questions_from_file_list
 
 
 @app.cell
-def _(map_pivot_cols_md, mo, pivot_dropdowns):
+def _(
+    answer,
+    canvasser,
+    date,
+    df,
+    duckdb,
+    map_pivot_cols_md,
+    mo,
+    name,
+    pivot_dropdowns,
+    question,
+    questions_from_file_list,
+    van_id,
+):
     # Button to process columns
     map_pivot_cols_md
 
@@ -232,7 +222,30 @@ def _(map_pivot_cols_md, mo, pivot_dropdowns):
     first_rating = pivot_dropdowns["first_rating"].value
     final_rating = pivot_dropdowns["final_rating"].value
     emo_connect = pivot_dropdowns["emo_connect"].value
-    duration = pivot_dropdowns["duration"].value
+
+    # grouping columns
+    group_cols_list = [van_id, name, date, canvasser]
+    group_cols_sql = ", ".join(f'"{col}"' for col in group_cols_list)
+
+    main_questions_list = [first_rating, final_rating]  # controls column order
+    remaining_questions_list = [
+        q for q in questions_from_file_list if q not in main_questions_list
+    ]
+    pivot_list = main_questions_list + remaining_questions_list
+
+    pivot_sql = ", ".join(
+        f'''first("{answer}") FILTER (WHERE "{question}" = '{q.replace("'", "''")}') AS "{q.replace('"', '""')}"'''
+        for q in pivot_list
+    )
+
+    # execute query and create temp table
+    duckdb.sql(f"""
+        CREATE OR REPLACE TEMP TABLE pivoted AS
+            SELECT {group_cols_sql}, {pivot_sql} 
+            FROM df
+            GROUP BY {group_cols_sql}
+    """)
+    # ------------------
 
     process_file_button = mo.ui.run_button(label="process file")
 
@@ -241,68 +254,33 @@ def _(map_pivot_cols_md, mo, pivot_dropdowns):
 
         <div style="height: 24px;"></div>
 
-
     """)
 
     process_file
-    return (
-        duration,
-        emo_connect,
-        final_rating,
-        first_rating,
-        process_file_button,
-    )
+    return emo_connect, final_rating, first_rating, process_file_button
 
 
 @app.cell
-def _(
-    canvasser,
-    date,
-    df,
-    duckdb,
-    duration,
-    emo_connect,
-    final_rating,
-    first_rating,
-    mo,
-    name,
-    num_knocks,
-    pivoted,
-    process_file_button,
-    van_id,
-):
+def _(df, duckdb, mo, num_knocks, pivoted, process_file_button):
     mo.stop(
         not process_file_button.value,  # mo.md("**Submit the form to continue.**")
     )
 
-    # readable_cols = [selection.value for selection in pivot_dropdowns.values()]
-    readable_cols = [
-        van_id,
-        name,
-        date,
-        canvasser,
-        first_rating,
-        final_rating,
-        emo_connect,
-        duration,
-    ]
-    readable_cols = ", ".join(f'"{c}"' for c in readable_cols)
-
     process_counts = duckdb.sql(f"""
         SELECT
-            (SELECT COUNT(*) FROM df) AS df_count,
-            (SELECT COUNT(*) FROM pivoted) AS pivoted_count
+            (SELECT COUNT(*) FROM df) AS df_row_count,
+            (SELECT COUNT(*) FROM pivoted) AS pivoted_row_count
     """)
     process_metrics = dict(zip(process_counts.columns, process_counts.fetchone()))
-    num_survey_rows = process_metrics["df_count"]
-    num_convo_rows = process_metrics["pivoted_count"]
+    num_df_rows = process_metrics["df_row_count"]
+    num_pivoted_rows = process_metrics["pivoted_row_count"]
 
     knocks_validation = (
         "❌ No knocks entered above\n"
         if num_knocks.value == 0 or num_knocks.value is None
         else f"✅ **{num_knocks.value} knocks recorded**\n"
     )
-    convos_validation = f"✅ **{num_convo_rows} conversation records generated from {num_survey_rows} survey values.**"
+    convos_validation = f"✅ **{num_df_rows} conversation records generated from {num_pivoted_rows} survey values.**"
 
     upload_confirmation = mo.md(f"""
     ### {knocks_validation}
@@ -341,7 +319,7 @@ def _(
     upload_confirmation
 
     dup_null_rows = duckdb.sql(f"""
-        SELECT 
+        SELECT
             CASE
                 WHEN dup_van."{van_id}" IS NOT NULL 
                     AND (ac."{first_rating}" IS NULL OR ac."{final_rating}" IS NULL)
@@ -498,7 +476,7 @@ def _(
         base_metrics AS (
             SELECT
                 cm.num_canvassers,
-                {num_knocks.value} AS doors_knocked,
+                {num_knocks.value if num_knocks.value else "'None'"} AS doors_knocked,
                 cm.total_conversations,
                 sm.completed_conversations,
                 sm.end_against,
