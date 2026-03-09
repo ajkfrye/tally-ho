@@ -10,7 +10,7 @@ def _():
     import duckdb
     from io import BytesIO
 
-    # set mode (export vs report)
+    # Set mode (export vs report)
     mode = mo.ui.tabs(
         {"export": mo.md("export mode"), "report": mo.md("report mode")}
     )
@@ -20,32 +20,32 @@ def _():
         kind="area",
         filetypes=[".csv"],
         multiple=False,
-        label="## Drag and drop file here, or click to open file browser",
+        label="##Drag and drop a file here, or click to open file browser",
     )
 
-    #Knock entry
+    # Knock entry
     num_knocks = mo.ui.number(start=None, label="### Doors knocked:")
-    knock_entry = mo.md(f"""
-    # Step 0: Select Mode
-    ### *based on whether your csv in an export or a report*
-    {mode}
 
-    <div style="height: 24px;"></div>
-    <div style="height: 24px;"></div>
+    mode_knock_file_entry = mo.md(f"""
+        # Step 0: Select Mode
+        ### *based on whether your csv in an export or a report*
+        {mode}
 
-    # Step 1 (optional): Enter Number of Doors Knocked
-    ### *find this number in the mini-van report*
-    {num_knocks}
+        <div style="height: 24px;"></div>
+        <div style="height: 24px;"></div>
 
-    <div style="height: 24px;"></div>
-    <div style="height: 24px;"></div>
+        # Step 1 (optional): Enter Number of Doors Knocked
+        ### *find this number in the mini-van report*
+        {num_knocks}
 
+        <div style="height: 24px;"></div>
+        <div style="height: 24px;"></div>
 
-    # Step 2: Upload File
-    {f}
-
+        # Step 2: Upload File
+        {f}    
     """)
-    knock_entry
+
+    mode_knock_file_entry
     return BytesIO, duckdb, f, mo, mode, num_knocks
 
 
@@ -59,15 +59,15 @@ def _(BytesIO, duckdb, f, mo):
         output = mo.md(f"""## ✅ file read successfully""")
     except Exception as e:
         output = mo.md(f"""
-    ## ❌ Could not read CSV file
+            ## ❌ Could not read CSV file
 
-    <details>
-    <summary>Technical error</summary>
+            <details>
+            <summary>Technical error</summary>
 
-    <pre>{e}</pre>
+            <pre>{e}</pre>
 
-    </details>
-    """)
+            </details>
+        """)
 
     output
     return (df,)
@@ -109,21 +109,19 @@ def _(df, mo, mode):
             label="",
         )
 
-    # Generate the Markdown display dynamically
     map_initial_cols_md = mo.md(f"""
-    # Step 3: Map Initial Columns (if not populated)
+        # Step 3: Map Initial Columns (if not populated)
 
-    ### Please map the columns from your file:
+        ### Please map the columns from your file:
 
-    - **Voter ID:** {initial_dropdowns["van_id"]}
-    - **Person's Name:** {initial_dropdowns["person_name"]}
-    - **Date Applied/Created:** {initial_dropdowns["date"]}
-    - **Canvasser:** {initial_dropdowns["canvasser"]}
-    - **Question:** {initial_dropdowns["question"]}
-    - **Answer:** {initial_dropdowns["answer"]}
+        - **Voter ID:** {initial_dropdowns["van_id"]}
+        - **Person's Name:** {initial_dropdowns["person_name"]}
+        - **Date Applied/Created:** {initial_dropdowns["date"]}
+        - **Canvasser:** {initial_dropdowns["canvasser"]}
+        - **Question:** {initial_dropdowns["question"]}
+        - **Answer:** {initial_dropdowns["answer"]}
 
-    <div style="height: 24px;"></div>
-
+        <div style="height: 24px;"></div>
     """)
 
     map_initial_cols_md
@@ -157,8 +155,10 @@ def _(df, duckdb, initial_dropdowns, map_surveys_button, mo):
     # ----------------------------------------
 
     # Get all questions dynamically from question column
-    questions_query = duckdb.sql(f"""SELECT DISTINCT "{question}" FROM df ORDER BY 1""")
-    questions_from_file_list = [row[0] for row in questions_query.fetchall()]
+    questions_query = duckdb.sql(
+        f'SELECT DISTINCT "{question}" FROM df ORDER BY 1'
+    )
+    questions_list = [row[0] for row in questions_query.fetchall()]
 
     # Default question column mappings for order & metricss
     pivot_col_defaults = {
@@ -172,27 +172,24 @@ def _(df, duckdb, initial_dropdowns, map_surveys_button, mo):
 
     for logical_name, default_name in pivot_col_defaults.items():
         pivot_dropdowns[logical_name] = mo.ui.dropdown(
-            questions_from_file_list,
-            value=default_name
-            if default_name in questions_from_file_list
-            else None,
+            questions_list,
+            value=default_name if default_name in questions_list else None,
             label="",
         )
 
     # Generate the Markdown display dynamically
     map_pivot_cols_md = mo.md(f"""
-    <div style="height: 24px;"></div>
-    <div style="height: 24px;"></div>
+        <div style="height: 24px;"></div>
+        <div style="height: 24px;"></div>
 
-    # Step 4: Map Survey Columns (if not populated)
-    ### Please map your survey question columns:
+        # Step 4: Map Survey Columns (if not populated)
+        ### Please map your survey question columns:
 
-    - **First Rating:** {pivot_dropdowns["first_rating"]}
-    - **Final Rating:** {pivot_dropdowns["final_rating"]}
-    - **Emotional Connection:** {pivot_dropdowns["emo_connect"]}
+        - **First Rating:** {pivot_dropdowns["first_rating"]}
+        - **Final Rating:** {pivot_dropdowns["final_rating"]}
+        - **Emotional Connection:** {pivot_dropdowns["emo_connect"]}
 
-    <div style="height: 24px;"></div>
-
+        <div style="height: 24px;"></div>
     """)
 
     map_pivot_cols_md
@@ -204,7 +201,6 @@ def _(df, duckdb, initial_dropdowns, map_surveys_button, mo):
         name,
         pivot_dropdowns,
         question,
-        questions_from_file_list,
         van_id,
     )
 
@@ -221,40 +217,38 @@ def _(
     name,
     pivot_dropdowns,
     question,
-    questions_from_file_list,
     van_id,
 ):
     # Button to process columns
     map_pivot_cols_md
 
-    # column titles (strings)
+    # Save values from pivot column mapping
     first_rating = pivot_dropdowns["first_rating"].value
     final_rating = pivot_dropdowns["final_rating"].value
     emo_connect = pivot_dropdowns["emo_connect"].value
 
     # ----------------------------------------
 
-    # grouping columns
     group_cols_list = [van_id, name, date, canvasser]
     group_cols_sql = ", ".join(f'"{col}"' for col in group_cols_list)
 
     rating_cols_list = [first_rating, final_rating]  # controls column order
-    remaining_questions_list = [
-        q for q in questions_from_file_list if q not in rating_cols_list
-    ]
-    pivot_list = rating_cols_list + remaining_questions_list
-
-    pivot_sql = ", ".join(
-        f'''first("{answer}") FILTER (WHERE "{question}" = '{q.replace("'", "''")}') AS "{q.replace('"', '""')}"'''
-        for q in pivot_list
+    rating_cols_sql = ", ".join(
+        f'"{rating_col}"' for rating_col in rating_cols_list
     )
 
-    # execute query and create temp table
+    # create the pivoted table
     duckdb.sql(f"""
         CREATE OR REPLACE TEMP TABLE pivoted AS
-            SELECT {group_cols_sql}, {pivot_sql} 
-            FROM df
+        SELECT
+            {group_cols_sql}, {rating_cols_sql}, *
+        EXCLUDE ({group_cols_sql}, {rating_cols_sql})
+        FROM (
+            PIVOT df
+            ON "{question}"
+            USING first("{answer}")
             GROUP BY {group_cols_sql}
+        );
     """)
 
     # ----------------------------------------
@@ -263,9 +257,7 @@ def _(
 
     process_file = mo.md(f"""
         {process_file_button}
-
         <div style="height: 24px;"></div>
-
     """)
 
     process_file
@@ -295,12 +287,11 @@ def _(df, duckdb, mo, num_knocks, pivoted, process_file_button):
     convos_validation = f"✅ **{num_df_rows} conversation records generated from {num_pivoted_rows} survey values.**"
 
     upload_confirmation = mo.md(f"""
-    ### {knocks_validation}
-    ### {convos_validation}
+        ### {knocks_validation}
+        ### {convos_validation}
 
-    <div style="height: 24px;"></div>
-    <div style="height: 24px;"></div>
-
+        <div style="height: 24px;"></div>
+        <div style="height: 24px;"></div>
     """)
 
     upload_confirmation
@@ -312,7 +303,7 @@ def _(mo, upload_confirmation):
     upload_confirmation
 
     mo.md(r"""
-    # Step 4 (optional): Handle/Ignore Duplicate & NULL Entries
+        # Step 4 (optional): Handle/Ignore Duplicate & NULL Entries
     """)
     return
 
@@ -382,7 +373,7 @@ def _(duckdb, dup_null_rows, final_rating, first_rating, mo, pivoted):
     """)
 
     mo.md(f"""
-    ## Selected rows to ignore for metric results:
+        ## Selected rows to ignore for metric results:
     """)
     return (ignore_rows,)
 
@@ -397,7 +388,7 @@ def _(ignore_rows):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    <div style="height: 24px;"></div>
+ 
     """)
     return
 
@@ -416,12 +407,12 @@ def _(ignore_rows, mo):
     get_results_button = mo.ui.run_button(label="generate results")
 
     get_results = mo.md(f"""
+        <div style="height: 24px;"></div>
+
         # Step 5: Get Results!
         {get_results_button}
 
         <div style="height: 24px;"></div>
-
-
     """)
 
     get_results
@@ -544,7 +535,6 @@ def _(metrics, mo):
         <div style="height: 24px;"></div>
         <div style="height: 24px;"></div>
         <div style="height: 24px;"></div>
-
     """)
     results
     return (results,)
@@ -555,7 +545,7 @@ def _(mo, results):
     results
 
     mo.md(r"""
-    # All Conversations:
+        # All Conversations:
     """)
     return
 
