@@ -8,12 +8,9 @@ app = marimo.App(width="full")
 def _():
     import marimo as mo
     import duckdb
-    import polars as pl
     from io import BytesIO
-    import numpy
 
     # set mode (export vs report)
-
     mode = mo.ui.tabs(
         {"export": mo.md("export mode"), "report": mo.md("report mode")}
     )
@@ -26,6 +23,7 @@ def _():
         label="## Drag and drop file here, or click to open file browser",
     )
 
+    #Knock entry
     num_knocks = mo.ui.number(start=None, label="### Doors knocked:")
     knock_entry = mo.md(f"""
     # Step 0: Select Mode
@@ -53,6 +51,7 @@ def _():
 
 @app.cell
 def _(BytesIO, duckdb, f, mo):
+    # Reading the file
     mo.stop(not f.value)
 
     try:
@@ -76,8 +75,12 @@ def _(BytesIO, duckdb, f, mo):
 
 @app.cell
 def _(df, mo, mode):
-    # Initial Mapping & Pivotting
+    # Initial Mapping
 
+    # grab columns from the file
+    file_columns = df.columns
+
+    # Default initial column mappings
     if mode.value == "export":
         initial_cols = {
             "van_id": "Voter File VANID",
@@ -96,8 +99,6 @@ def _(df, mo, mode):
             "question": "Survey Question Name",
             "answer": "Survey Response",
         }
-
-    file_columns = df.columns
 
     initial_dropdowns = {}
 
@@ -126,11 +127,26 @@ def _(df, mo, mode):
     """)
 
     map_initial_cols_md
-    return (initial_dropdowns,)
+    return initial_dropdowns, map_initial_cols_md
 
 
 @app.cell
-def _(initial_dropdowns, mo):
+def _(map_initial_cols_md, mo):
+    # Next button
+    map_initial_cols_md
+    map_surveys_button = mo.ui.run_button(label="next")
+    map_surveys_button
+    return (map_surveys_button,)
+
+
+@app.cell
+def _(df, duckdb, initial_dropdowns, map_surveys_button, mo):
+    # Map question columns for the pivot
+    mo.stop(
+        not map_surveys_button.value,  # mo.md("**Submit the form to continue.**")
+    )
+
+    # Save values from initial column mapping
     van_id = initial_dropdowns["van_id"].value
     name = initial_dropdowns["person_name"].value
     date = initial_dropdowns["date"].value
@@ -138,34 +154,17 @@ def _(initial_dropdowns, mo):
     question = initial_dropdowns["question"].value
     answer = initial_dropdowns["answer"].value
 
-    map_surveys_button = mo.ui.run_button(label="next")
-    map_surveys_button
-    return answer, canvasser, date, map_surveys_button, name, question, van_id
+    # ----------------------------------------
 
+    # Get all questions dynamically from question column
+    questions_query = duckdb.sql(f"""SELECT DISTINCT "{question}" FROM df ORDER BY 1""")
+    questions_from_file_list = [row[0] for row in questions_query.fetchall()]
 
-@app.cell
-def _(df, duckdb, map_surveys_button, mo, question):
-    # Map new columns from pivot
-    mo.stop(
-        not map_surveys_button.value,  # mo.md("**Submit the form to continue.**")
-    )
-
-    # get distinct questions dynamically
-    questions_from_file_list = [
-        row[0]
-        for row in duckdb.sql(f"""
-            SELECT DISTINCT "{question}"
-            FROM df
-            ORDER BY 1
-        """).fetchall()
-    ]
-
-    # Define logical names and default column mappings
+    # Default question column mappings for order & metricss
     pivot_col_defaults = {
         "first_rating": "DC Iter: 1st Rating",
         "final_rating": "DC Iter: Final Rate",
         "emo_connect": "DC Iter: Emo Connect",
-        "duration": "DC Iter: Duration",
     }
 
     # Create a dictionary to hold dropdown widgets dynamically
@@ -197,7 +196,17 @@ def _(df, duckdb, map_surveys_button, mo, question):
     """)
 
     map_pivot_cols_md
-    return map_pivot_cols_md, pivot_dropdowns, questions_from_file_list
+    return (
+        answer,
+        canvasser,
+        date,
+        map_pivot_cols_md,
+        name,
+        pivot_dropdowns,
+        question,
+        questions_from_file_list,
+        van_id,
+    )
 
 
 @app.cell
@@ -223,15 +232,17 @@ def _(
     final_rating = pivot_dropdowns["final_rating"].value
     emo_connect = pivot_dropdowns["emo_connect"].value
 
+    # ----------------------------------------
+
     # grouping columns
     group_cols_list = [van_id, name, date, canvasser]
     group_cols_sql = ", ".join(f'"{col}"' for col in group_cols_list)
 
-    main_questions_list = [first_rating, final_rating]  # controls column order
+    rating_cols_list = [first_rating, final_rating]  # controls column order
     remaining_questions_list = [
-        q for q in questions_from_file_list if q not in main_questions_list
+        q for q in questions_from_file_list if q not in rating_cols_list
     ]
-    pivot_list = main_questions_list + remaining_questions_list
+    pivot_list = rating_cols_list + remaining_questions_list
 
     pivot_sql = ", ".join(
         f'''first("{answer}") FILTER (WHERE "{question}" = '{q.replace("'", "''")}') AS "{q.replace('"', '""')}"'''
@@ -245,7 +256,8 @@ def _(
             FROM df
             GROUP BY {group_cols_sql}
     """)
-    # ------------------
+
+    # ----------------------------------------
 
     process_file_button = mo.ui.run_button(label="process file")
 
