@@ -12,5 +12,6 @@ wheels/
 # data files
 *.csv
 
-# mac stuff
+# marimo session
+__marimo__/session/
 
