@@ -10,6 +10,8 @@ def _():
     import duckdb
     from io import BytesIO
 
+    con = duckdb.connect()
+
     # Set mode (export vs report)
     mode = mo.ui.tabs(
         {"export": mo.md("export mode"), "report": mo.md("report mode")}
@@ -46,16 +48,19 @@ def _():
     """)
 
     mode_knock_file_entry
-    return BytesIO, duckdb, f, mo, mode, num_knocks
+    return BytesIO, con, f, mo, mode, num_knocks
 
 
 @app.cell
-def _(BytesIO, duckdb, f, mo):
+def _(BytesIO, con, f, mo, num_knocks):
     # Reading the file
     mo.stop(not f.value)
 
+    # save knocks
+    knocks = num_knocks.value if num_knocks.value else "'None'"
+
     try:
-        df = duckdb.read_csv(BytesIO(f.contents()))
+        df = con.read_csv(BytesIO(f.contents()))
         output = mo.md(f"""## ✅ file read successfully""")
     except Exception as e:
         output = mo.md(f"""
@@ -70,12 +75,14 @@ def _(BytesIO, duckdb, f, mo):
         """)
 
     output
-    return (df,)
+    return df, knocks
 
 
 @app.cell
 def _(df, mo, mode):
     # Initial Mapping
+
+    dropdowns = {}
 
     # grab columns from the file
     file_columns = df.columns
@@ -100,10 +107,8 @@ def _(df, mo, mode):
             "answer": "Survey Response",
         }
 
-    initial_dropdowns = {}
-
     for my_name, initial_name in initial_cols.items():
-        initial_dropdowns[my_name] = mo.ui.dropdown(
+        dropdowns[my_name] = mo.ui.dropdown(
             file_columns,
             value=initial_name if initial_name in file_columns else None,
             label="",
@@ -114,18 +119,18 @@ def _(df, mo, mode):
 
         ### Please map the columns from your file:
 
-        - **Voter ID:** {initial_dropdowns["van_id"]}
-        - **Person's Name:** {initial_dropdowns["person_name"]}
-        - **Date Applied/Created:** {initial_dropdowns["date"]}
-        - **Canvasser:** {initial_dropdowns["canvasser"]}
-        - **Question:** {initial_dropdowns["question"]}
-        - **Answer:** {initial_dropdowns["answer"]}
+        - **Voter ID:** {dropdowns["van_id"]}
+        - **Person's Name:** {dropdowns["person_name"]}
+        - **Date Applied/Created:** {dropdowns["date"]}
+        - **Canvasser:** {dropdowns["canvasser"]}
+        - **Question:** {dropdowns["question"]}
+        - **Answer:** {dropdowns["answer"]}
 
         <div style="height: 24px;"></div>
     """)
 
     map_initial_cols_md
-    return initial_dropdowns, map_initial_cols_md
+    return dropdowns, map_initial_cols_md
 
 
 @app.cell
@@ -138,26 +143,24 @@ def _(map_initial_cols_md, mo):
 
 
 @app.cell
-def _(df, duckdb, initial_dropdowns, map_surveys_button, mo):
+def _(con, dropdowns, map_surveys_button, mo):
     # Map question columns for the pivot
     mo.stop(
         not map_surveys_button.value,  # mo.md("**Submit the form to continue.**")
     )
 
     # Save values from initial column mapping
-    van_id = initial_dropdowns["van_id"].value
-    name = initial_dropdowns["person_name"].value
-    date = initial_dropdowns["date"].value
-    canvasser = initial_dropdowns["canvasser"].value
-    question = initial_dropdowns["question"].value
-    answer = initial_dropdowns["answer"].value
+    van_id = dropdowns["van_id"].value
+    name = dropdowns["person_name"].value
+    date = dropdowns["date"].value
+    canvasser = dropdowns["canvasser"].value
+    question = dropdowns["question"].value
+    answer = dropdowns["answer"].value
 
     # ----------------------------------------
 
     # Get all questions dynamically from question column
-    questions_query = duckdb.sql(
-        f'SELECT DISTINCT "{question}" FROM df ORDER BY 1'
-    )
+    questions_query = con.sql(f'SELECT DISTINCT "{question}" FROM df ORDER BY 1')
     questions_list = [row[0] for row in questions_query.fetchall()]
 
     # Default question column mappings for order & metricss
@@ -167,11 +170,8 @@ def _(df, duckdb, initial_dropdowns, map_surveys_button, mo):
         "emo_connect": "DC Iter: Emo Connect",
     }
 
-    # Create a dictionary to hold dropdown widgets dynamically
-    pivot_dropdowns = {}
-
     for logical_name, default_name in pivot_col_defaults.items():
-        pivot_dropdowns[logical_name] = mo.ui.dropdown(
+        dropdowns[logical_name] = mo.ui.dropdown(
             questions_list,
             value=default_name if default_name in questions_list else None,
             label="",
@@ -185,37 +185,27 @@ def _(df, duckdb, initial_dropdowns, map_surveys_button, mo):
         # Step 4: Map Survey Columns (if not populated)
         ### Please map your survey question columns:
 
-        - **First Rating:** {pivot_dropdowns["first_rating"]}
-        - **Final Rating:** {pivot_dropdowns["final_rating"]}
-        - **Emotional Connection:** {pivot_dropdowns["emo_connect"]}
+        - **First Rating:** {dropdowns["first_rating"]}
+        - **Final Rating:** {dropdowns["final_rating"]}
+        - **Emotional Connection:** {dropdowns["emo_connect"]}
 
         <div style="height: 24px;"></div>
     """)
 
     map_pivot_cols_md
-    return (
-        answer,
-        canvasser,
-        date,
-        map_pivot_cols_md,
-        name,
-        pivot_dropdowns,
-        question,
-        van_id,
-    )
+    return answer, canvasser, date, map_pivot_cols_md, name, question, van_id
 
 
 @app.cell
 def _(
     answer,
     canvasser,
+    con,
     date,
-    df,
-    duckdb,
+    dropdowns,
     map_pivot_cols_md,
     mo,
     name,
-    pivot_dropdowns,
     question,
     van_id,
 ):
@@ -223,9 +213,9 @@ def _(
     map_pivot_cols_md
 
     # Save values from pivot column mapping
-    first_rating = pivot_dropdowns["first_rating"].value
-    final_rating = pivot_dropdowns["final_rating"].value
-    emo_connect = pivot_dropdowns["emo_connect"].value
+    first_rating = dropdowns["first_rating"].value
+    final_rating = dropdowns["final_rating"].value
+    emo_connect = dropdowns["emo_connect"].value
 
     # ----------------------------------------
 
@@ -238,7 +228,7 @@ def _(
     )
 
     # create the pivoted table
-    duckdb.sql(f"""
+    con.sql(f"""
         CREATE OR REPLACE TEMP TABLE pivoted AS
         SELECT
             {group_cols_sql}, {rating_cols_sql}, *
@@ -248,7 +238,7 @@ def _(
             ON "{question}"
             USING first("{answer}")
             GROUP BY {group_cols_sql}
-        );
+        )
     """)
 
     # ----------------------------------------
@@ -265,12 +255,12 @@ def _(
 
 
 @app.cell
-def _(df, duckdb, mo, num_knocks, pivoted, process_file_button):
+def _(con, mo, num_knocks, process_file_button):
     mo.stop(
         not process_file_button.value,  # mo.md("**Submit the form to continue.**")
     )
 
-    process_counts = duckdb.sql(f"""
+    process_counts = con.sql(f"""
         SELECT
             (SELECT COUNT(*) FROM df) AS df_row_count,
             (SELECT COUNT(*) FROM pivoted) AS pivoted_row_count
@@ -309,19 +299,11 @@ def _(mo, upload_confirmation):
 
 
 @app.cell
-def _(
-    duckdb,
-    final_rating,
-    first_rating,
-    mo,
-    pivoted,
-    upload_confirmation,
-    van_id,
-):
+def _(con, final_rating, first_rating, mo, upload_confirmation, van_id):
     # Duplicate entry check
     upload_confirmation
 
-    dup_null_rows = duckdb.sql(f"""
+    dup_null_rows = con.sql(f"""
         SELECT
             CASE
                 WHEN dup_van."{van_id}" IS NOT NULL 
@@ -353,11 +335,11 @@ def _(
 
 
 @app.cell
-def _(duckdb, dup_null_rows, final_rating, first_rating, mo, pivoted):
+def _(con, dup_null_rows, final_rating, first_rating, mo):
     # create convos and scale_ratings views
     ignore_rows = dup_null_rows.value
 
-    duckdb.sql(f"""
+    con.sql(f"""
         CREATE OR REPLACE VIEW convos AS
             SELECT * FROM pivoted
             EXCEPT SELECT * EXCLUDE("error") FROM ignore_rows;
@@ -420,21 +402,11 @@ def _(ignore_rows, mo):
 
 
 @app.cell
-def _(
-    canvasser,
-    convos,
-    duckdb,
-    emo_connect,
-    get_results_button,
-    mo,
-    num_knocks,
-    scale_ratings,
-    van_id,
-):
+def _(canvasser, con, emo_connect, get_results_button, knocks, mo, van_id):
     # Metrics calculations
     mo.stop(not get_results_button.value)
 
-    metrics_query = duckdb.sql(f"""
+    metrics_query = con.sql(f"""
         WITH
 
         rating_buckets AS (
@@ -479,7 +451,7 @@ def _(
         base_metrics AS (
             SELECT
                 cm.num_canvassers,
-                {num_knocks.value if num_knocks.value else "'None'"} AS doors_knocked,
+                {knocks} AS doors_knocked,
                 cm.total_conversations,
                 sm.completed_conversations,
                 sm.end_against,
@@ -551,12 +523,12 @@ def _(mo, results):
 
 
 @app.cell
-def _(duckdb, mo, results):
+def _(con, mo, results):
     # Final output of all convo records
     results
 
     # editor = mo.ui.data_editor(convos).form(bordered=False)
-    mo.ui.table(duckdb.table("convos"), page_size=25)
+    mo.ui.table(con.table("convos"), page_size=25)
     return
 
 
